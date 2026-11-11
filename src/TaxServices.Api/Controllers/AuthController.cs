@@ -59,18 +59,13 @@ namespace TaxServices.Api.Controllers
 
         [HttpPost("forgot-password")]
         [AllowAnonymous]
-        public async Task<IActionResult> ForgotPassword(
-    [FromBody] ForgotPasswordRequest request,
-    CancellationToken cancellationToken)
+        public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request, CancellationToken cancellationToken)
         {
-            await _authService.RequestPasswordResetAsync(
-                request.Email,
-                cancellationToken);
+            await _authService.RequestPasswordResetAsync(request.Email, cancellationToken);
 
             return Ok(new
             {
-                message =
-                    "If an account exists for this email, a password reset link has been sent."
+                message = "If an account exists for this email, a password reset link has been sent."
             });
         }
 
@@ -114,15 +109,12 @@ namespace TaxServices.Api.Controllers
         [Authorize]
         public async Task<IActionResult> ConfirmEnableTwoFactor(TwoFactorCodeRequest request)
         {
-            var userId = User.FindFirstValue(
-                ClaimTypes.NameIdentifier);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (userId is null)
                 return Unauthorized();
 
-            await _authService.ConfirmEnableTwoFactorAsync(
-                userId,
-                request);
+            await _authService.ConfirmEnableTwoFactorAsync(userId, request);
 
             return NoContent();
         }
@@ -159,14 +151,12 @@ namespace TaxServices.Api.Controllers
         [Authorize]
         public async Task<IActionResult> Me()
         {
-            var userId = User.FindFirstValue(
-                ClaimTypes.NameIdentifier);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (userId is null)
                 return Unauthorized();
 
-            var result = await _authService
-                .GetCurrentUserAsync(userId);
+            var result = await _authService.GetCurrentUserAsync(userId);
 
             return Ok(result);
         }
@@ -175,32 +165,29 @@ namespace TaxServices.Api.Controllers
         [Authorize]
         public async Task<IActionResult> ChangePassword(ChangePasswordRequest request)
         {
-            var userId = User.FindFirstValue(
-                ClaimTypes.NameIdentifier);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (userId is null)
                 return Unauthorized();
 
-            await _authService.ChangePasswordAsync(
-                userId,
-                request);
+            await _authService.ChangePasswordAsync(userId, request);
 
             return NoContent();
         }
 
-        [HttpGet("client-test")]
-        [Authorize(Roles = "Client")]
-        public IActionResult ClientTest()
-        {
-            return Ok("Client authorization works.");
-        }
+        //[HttpGet("client-test")]
+        //[Authorize(Roles = "Client")]
+        //public IActionResult ClientTest()
+        //{
+        //    return Ok("Client authorization works.");
+        //}
 
-        [HttpGet("admin-test")]
-        [Authorize(Roles = "Admin")]
-        public IActionResult AdminTest()
-        {
-            return Ok("Admin authorization works.");
-        }
+        //[HttpGet("admin-test")]
+        //[Authorize(Roles = "Admin")]
+        //public IActionResult AdminTest()
+        //{
+        //    return Ok("Admin authorization works.");
+        //}
 
     }
 }
