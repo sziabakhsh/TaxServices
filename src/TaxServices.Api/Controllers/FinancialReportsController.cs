@@ -19,18 +19,29 @@ public class FinancialReportsController : ControllerBase
 
     [HttpGet]
     public async Task<IActionResult> Get([FromQuery] DateTime? from, [FromQuery] DateTime? to,
-        [FromQuery] Guid? clientId, CancellationToken ct)
+        //[FromQuery] Guid? clientId, 
+        [FromQuery] string? clientName,
+        CancellationToken ct)
     {
         if (from.HasValue && to.HasValue && from.Value.Date > to.Value.Date)
             return BadRequest("From date must not be after To date.");
         var tenantId = _tenant.TenantId;
         var invoicesQuery = _db.Invoices.AsNoTracking().Where(i => i.TenantId == tenantId);
         var paymentsQuery = _db.Payments.AsNoTracking().Where(p => p.TenantId == tenantId && p.Invoice.TenantId == tenantId);
-        if (clientId.HasValue)
+        //if (clientId.HasValue)
+        //{
+        //    invoicesQuery = invoicesQuery.Where(i => i.ClientId == clientId.Value);
+        //    paymentsQuery = paymentsQuery.Where(p => p.Invoice.ClientId == clientId.Value);
+        //}
+        if (!string.IsNullOrWhiteSpace(clientName))
         {
-            invoicesQuery = invoicesQuery.Where(i => i.ClientId == clientId.Value);
-            paymentsQuery = paymentsQuery.Where(p => p.Invoice.ClientId == clientId.Value);
+            invoicesQuery = invoicesQuery.Where(i =>
+                (i.Client.FirstName + " " + i.Client.LastName).Contains(clientName));
+
+            paymentsQuery = paymentsQuery.Where(p =>
+                (p.Invoice.Client.FirstName + " " + p.Invoice.Client.LastName).Contains(clientName));
         }
+        
         // Date filter: invoice issue date for invoice metrics; payment date for collections.
         if (from.HasValue)
         {

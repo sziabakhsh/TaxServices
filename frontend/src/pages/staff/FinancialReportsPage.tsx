@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { api } from '../../services/http/api'
 import './FinancialReportsPage.css'
 
-type Row = { id: string; clientId: string; clientName: string; invoiceNumber: string; status: number; issueDate: string; dueDate: string; totalAmount: number; paidAmount: number; outstandingAmount: number; isOverdue: boolean }
+type Row = { id: string; clientName: string; invoiceNumber: string; status: number; issueDate: string; dueDate: string; totalAmount: number; paidAmount: number; outstandingAmount: number; isOverdue: boolean }
 type Report = { totalInvoiced: number; totalCollected: number; outstandingBalance: number; overdueBalance: number; paidInvoices: number; invoices: Row[]; monthlyCollections: {month: string; amount: number}[] }
 const money = (value: number) => new Intl.NumberFormat('en-CA', {style: 'currency', currency: 'CAD'}).format(value)
 const statuses: Record<number,string> = {1:'Draft',2:'Issued',3:'Paid',4:'Overdue',5:'Cancelled'}
@@ -12,7 +12,8 @@ const csvCell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`
 export default function FinancialReportsPage() {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
-  const [clientId, setClientId] = useState('')
+  const [clientName, setClientName] = useState('')
+
   const [status, setStatus] = useState('all')
   const [report, setReport] = useState<Report | null>(null)
   const [error, setError] = useState('')
@@ -20,12 +21,12 @@ export default function FinancialReportsPage() {
   useEffect(() => {
     const controller = new AbortController()
     setLoading(true); setError('')
-    api.get<Report>('/financial-reports', { params: {from: from || undefined, to: to || undefined, clientId: clientId || undefined}, signal: controller.signal })
+    api.get<Report>('/financial-reports', { params: {from: from || undefined, to: to || undefined, clientName: clientName || undefined}, signal: controller.signal })
       .then(({data}) => setReport(data))
       .catch(e => { if (e.code !== 'ERR_CANCELED') setError('Unable to load financial reports. Check the filters and try again.') })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [from,to,clientId])
+  }, [from,to,clientName])
   const rows = useMemo(() => (report?.invoices ?? []).filter(i => status === 'all' || (status === 'overdue' ? i.isOverdue : status === 'outstanding' ? i.outstandingAmount > 0 : status === 'paid' ? i.status === 3 : i.status === Number(status))), [report,status])
   function exportCsv() {
     const header = ['Invoice','Client','Status','Issue Date','Due Date','Total CAD','Paid CAD','Outstanding CAD','Overdue']
@@ -39,7 +40,7 @@ export default function FinancialReportsPage() {
     <div className="financial-reports__filters">
       <label>From <input type="date" value={from} onChange={e=>setFrom(e.target.value)} /></label>
       <label>To <input type="date" value={to} onChange={e=>setTo(e.target.value)} /></label>
-      <label>Client ID <input placeholder="Optional client GUID" value={clientId} onChange={e=>setClientId(e.target.value)} /></label>
+      <label>Client Name <input placeholder="Optional client name" value={clientName} onChange={e=>setClientName(e.target.value)} /></label>
       <label>Invoice status <select value={status} onChange={e=>setStatus(e.target.value)}><option value="all">All</option><option value="paid">Paid</option><option value="outstanding">Outstanding</option><option value="overdue">Overdue</option><option value="2">Issued</option><option value="1">Draft</option><option value="5">Cancelled</option></select></label>
     </div>
     {loading && <p role="status">Loading reports...</p>}{error && <p role="alert">{error}</p>}
