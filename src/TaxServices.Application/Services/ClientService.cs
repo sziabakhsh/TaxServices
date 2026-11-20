@@ -88,9 +88,7 @@ namespace TaxServices.Application.Services
             };
         }
 
-        public async Task<ClientCreatedResponse> CreateAsync(
-    CreateClientRequest request,
-    CancellationToken cancellationToken = default)
+        public async Task<ClientCreatedResponse> CreateAsync(CreateClientRequest request, CancellationToken cancellationToken = default)
         {
             ClientValidator.Validate(request);
 

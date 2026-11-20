@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using TaxServices.Application.Interfaces;
+using TaxServices.Domain.Admin;
 using TaxServices.Domain.Cases;
 using TaxServices.Domain.Clients;
 using TaxServices.Domain.Documents;
@@ -37,6 +38,7 @@ public class TaxServicesDbContext : IdentityDbContext<AppUser>, ITaxServicesDbCo
     public DbSet<InvoiceItem> InvoiceItems => Set<InvoiceItem>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<ContactUs> ContactUs => Set<ContactUs>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

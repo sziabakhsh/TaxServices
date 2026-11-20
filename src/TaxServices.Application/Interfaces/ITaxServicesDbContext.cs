@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using TaxServices.Domain.Admin;
 using TaxServices.Domain.Cases;
 using TaxServices.Domain.Clients;
 using TaxServices.Domain.Documents;
@@ -27,6 +28,7 @@ namespace TaxServices.Application.Interfaces
         DbSet<InvoiceItem> InvoiceItems { get; }
         DbSet<Payment> Payments { get; }
         DbSet<Notification> Notifications { get; }
+        DbSet<ContactUs> ContactUs { get; }
 
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 
