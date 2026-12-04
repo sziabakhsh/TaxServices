@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { ArrowRight, BadgeCheck, Building2, Calculator, Clock3, FileCheck2, FileText, Headphones, ShieldCheck, Tags, UserRound } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
-import './HomePage.css'
+import '../theme/tax-ridge/pages/HomePage.css'
 
 const services = [
   { icon: UserRound, title: 'Individual Tax Services', text: 'Maximize your refund and minimize your tax burden.' },

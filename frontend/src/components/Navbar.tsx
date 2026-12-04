@@ -2,7 +2,7 @@ import { ChevronDown, Menu, Search, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../features/auth/useAuth'
-import './Navbar.css'
+import '../theme/tax-ridge/components/Navbar.css' 
 
 export default function Navbar() {
   const { user, isAuthenticated, isLoading, logout } = useAuth()
@@ -33,8 +33,9 @@ export default function Navbar() {
           <Link className="navbar__link navbar__link--active" to="/">Home</Link>
           <Link className="navbar__link" to="/about">About Us</Link>
           <Link className="navbar__link navbar__link--with-icon" to="/services">Services <ChevronDown size={15} /></Link>
-          <Link className="navbar__link navbar__link--with-icon" to="/faq">Resources <ChevronDown size={15} /></Link>
+          {/* <Link className="navbar__link navbar__link--with-icon" to="/faq">Resources <ChevronDown size={15} /></Link> */}
           <Link className="navbar__link" to="/faq">FAQ</Link>
+          <Link className="navbar__link" to="/workflow">How It Works</Link>
           <Link className="navbar__link" to="/contact">Contact</Link>
         </nav>
 
@@ -64,7 +65,8 @@ export default function Navbar() {
             <Link onClick={close} className="navbar__mobile-link" to="/">Home</Link>
             <Link onClick={close} className="navbar__mobile-link" to="/about">About Us</Link>
             <Link onClick={close} className="navbar__mobile-link" to="/services">Services</Link>
-            <Link onClick={close} className="navbar__mobile-link" to="/faq">Resources & FAQ</Link>
+            <Link onClick={close} className="navbar__mobile-link" to="/faq">FAQ</Link>
+            <Link onClick={close} className="navbar__mobile-link" to="/workflow">How It Works</Link>
             <Link onClick={close} className="navbar__mobile-link" to="/contact">Contact</Link>
             <div className="navbar__mobile-actions">
               {!isLoading && (isAuthenticated ? (

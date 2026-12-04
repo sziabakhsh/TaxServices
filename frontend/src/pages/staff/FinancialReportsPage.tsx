@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../../services/http/api'
-import './FinancialReportsPage.css'
+import '../../theme/tax-ridge/pages/staff/FinancialReportsPage.css'
 
 type Row = { id: string; clientName: string; invoiceNumber: string; status: number; issueDate: string; dueDate: string; totalAmount: number; paidAmount: number; outstandingAmount: number; isOverdue: boolean }
 type Report = { totalInvoiced: number; totalCollected: number; outstandingBalance: number; overdueBalance: number; paidInvoices: number; invoices: Row[]; monthlyCollections: {month: string; amount: number}[] }

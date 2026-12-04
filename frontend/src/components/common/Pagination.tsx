@@ -1,4 +1,4 @@
-import './Pagination.css'
+import '../../theme/tax-ridge/components/common/Pagination.css'
 
 interface PaginationProps {
   pageNumber: number

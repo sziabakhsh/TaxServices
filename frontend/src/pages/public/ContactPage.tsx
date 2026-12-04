@@ -7,7 +7,7 @@ import Footer from '../../components/Footer'
 import PageHero from '../../components/PageHero'
 import { createContactUs } from '../../features/contact/contact.api'
 import type { CreateContactUsRequest } from '../../features/contact/contact.types'
-import './ContactPage.css'
+import '../../theme/tax-ridge/pages/public/ContactPage.css'
 
 const initialForm: CreateContactUsRequest = {
   firstName: '',

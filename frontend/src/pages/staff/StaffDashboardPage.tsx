@@ -10,7 +10,7 @@ import {
 import { CaseStatus } from '../../features/cases/case.types'
 import { useStaffDashboard } from '../../features/dashboard/useStaffDashboard'
 
-import './StaffDashboardPage.css'
+import '../../theme/tax-ridge/pages/staff/StaffDashboardPage.css'
 
 function getStatusLabel(status: CaseStatus) {
   switch (status) {

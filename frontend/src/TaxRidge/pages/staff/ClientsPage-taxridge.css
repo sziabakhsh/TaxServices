@@ -1,0 +1,308 @@
+.staff-clients-page {
+  width: 100%;
+}
+
+.staff-clients-page__header {
+  margin-bottom: 28px;
+
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.staff-clients-page__create {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  padding: 11px 18px;
+
+  border-radius: 8px;
+
+  background: #142B3A;
+  color: #ffffff;
+
+  font-weight: 600;
+  text-decoration: none;
+
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.staff-clients-page__create:hover {
+  background: #1d3b4d;
+}
+
+.staff-clients-page__create:active {
+  transform: translateY(1px);
+}
+
+
+.staff-clients-page__eyebrow {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #142B3A;
+}
+
+.staff-clients-page__header h1 {
+  margin: 0 0 8px;
+  font-size: 32px;
+  color: #333B40;
+}
+
+.staff-clients-page__header p {
+  margin: 0;
+  color: #66727a;
+}
+
+.staff-clients-page__table-wrapper {
+  overflow-x: auto;
+  background: #ffffff;
+  border: 1px solid #e6e3dc;
+  border-radius: 12px;
+}
+
+.staff-clients-page__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.staff-clients-page__table th,
+.staff-clients-page__table td {
+  padding: 16px;
+  text-align: left;
+  border-bottom: 1px solid #e6e3dc;
+}
+
+.staff-clients-page__table th {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #66727a;
+  background: #f8faf9;
+}
+
+.staff-clients-page__table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.staff-clients-page__status {
+  display: inline-flex;
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.staff-clients-page__status--active {
+  background: #f7f6f2;
+  color: #142B3A;
+}
+
+.staff-clients-page__status--inactive {
+  background: #f3eeee;
+  color: #8a4743;
+}
+
+.staff-clients-page__action {
+  font-weight: 600;
+  color: #142B3A;
+  text-decoration: none;
+}
+
+.staff-clients-page__action:hover {
+  text-decoration: underline;
+}
+
+.staff-clients-page__state {
+  padding: 24px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #e6e3dc;
+  color: #66727a;
+}
+
+.staff-clients-page__state--error {
+  color: #8a4743;
+  border-color: #ecd7d5;
+  background: #fbf5f4;
+}
+
+/* filter clients */
+
+.staff-clients-page__search {
+  margin-bottom: 24px;
+  max-width: 420px;
+}
+
+.staff-clients-page__search-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.staff-clients-page__search-input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.staff-clients-page__search-input:focus {
+  outline: none;
+  border-color: #94a3b8;
+}
+
+/* tax case link */
+.staff-clients-page__actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+} 
+
+/* Responsive */
+
+@media (max-width: 700px) {
+  .staff-clients-page__header {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.staff-clients-page__create {
+  align-self: flex-start;
+}
+
+  .staff-clients-page__header h1 {
+    font-size: 28px;
+  }
+
+  /* Search */
+
+  .staff-clients-page__search {
+    width: 100%;
+    max-width: none;
+  }
+
+  .staff-clients-page__search-input {
+    box-sizing: border-box;
+  }
+
+  /* Client cards */
+
+  .staff-clients-page__table-wrapper {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .staff-clients-page__table,
+  .staff-clients-page__table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .staff-clients-page__table thead {
+    display: none;
+  }
+
+  .staff-clients-page__table tr {
+    display: block;
+    margin-bottom: 14px;
+    padding: 18px;
+    background: #ffffff;
+    border: 1px solid #e6e3dc;
+    border-radius: 12px;
+  }
+
+  .staff-clients-page__table td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 11px 0;
+    border-bottom: 1px solid #e6e3dc;
+    box-sizing: border-box;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .staff-clients-page__table td::before {
+    flex: 0 0 78px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #66727a;
+  }
+
+  .staff-clients-page__table td:nth-child(1)::before {
+    content: 'Client';
+  }
+
+  .staff-clients-page__table td:nth-child(2)::before {
+    content: 'Email';
+  }
+
+  .staff-clients-page__table td:nth-child(3)::before {
+    content: 'Phone';
+  }
+
+  .staff-clients-page__table td:nth-child(4)::before {
+    content: 'Status';
+  }
+
+  .staff-clients-page__table td:nth-child(5)::before {
+    content: 'Actions';
+  }
+
+  .staff-clients-page__table td:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .staff-clients-page__actions {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 420px) {
+  .staff-clients-page__table tr {
+    padding: 16px;
+  }
+
+  .staff-clients-page__table td {
+    flex-direction: column;
+    gap: 6px;
+    text-align: left;
+  }
+
+  .staff-clients-page__table td::before {
+    flex-basis: auto;
+  }
+
+  .staff-clients-page__actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .staff-clients-page__action {
+    display: block;
+    width: 100%;
+    padding: 8px 0;
+  }
+}
+

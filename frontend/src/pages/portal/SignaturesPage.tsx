@@ -7,7 +7,7 @@ import {
 
 import { useMyDocumentSignatures } from '../../features/signatures/useMyDocumentSignatures'
 
-import './SignaturesPage.css'
+import '../../theme/tax-ridge/pages/portal/SignaturesPage.css'
 
 function getStatusLabel(status: SignatureStatus) {
   switch (status) {

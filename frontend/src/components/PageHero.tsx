@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import './PageHero.css'
+import '../theme/tax-ridge/components/PageHero.css'
 
 export default function PageHero({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) {
   return (

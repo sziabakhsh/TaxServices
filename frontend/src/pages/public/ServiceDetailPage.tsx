@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import Navbar from '../../components/Navbar'
 import Footer from '../../components/Footer'
 import PageHero from '../../components/PageHero'
-import './ServiceDetailPage.css'
+import '../../theme/tax-ridge/pages/public/ServiceDetailPage.css'
 const details:Record<string,{title:string;text:string;points:string[]}>={
 'individual-tax':{title:'Individual Tax Services',text:'Professional support for personal tax matters, with an emphasis on accuracy, organization, and a clear filing experience.',points:['Personal tax preparation support','Review and organization of tax information','Clear explanations of filing requirements','Practical guidance for your situation']},
 'business-tax':{title:'Business Tax Services',text:'Tax support for businesses and owners who want their responsibilities handled clearly and kept organized.',points:['Business tax preparation support','Tax information organization','Planning-focused guidance','Support for ongoing tax responsibilities']},

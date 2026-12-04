@@ -1,7 +1,7 @@
 import { FormEvent, useState } from 'react'
 import axios from 'axios'
 import { useChangePassword } from '../../features/auth/useChangePassword'
-import './ChangePasswordPage.css'
+import '../../theme/tax-ridge/pages/auth/ChangePasswordPage.css'
 
 export default function ChangePasswordPage() {
   const changePasswordMutation = useChangePassword()

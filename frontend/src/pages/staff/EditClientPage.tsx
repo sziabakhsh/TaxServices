@@ -13,7 +13,7 @@ import {
 import { useClient } from '../../features/clients/useClient'
 import { useUpdateClient } from '../../features/clients/useUpdateClient'
 
-import './CreateClientPage.css'
+import '../../theme/tax-ridge/pages/staff/CreateClientPage.css'
 
 export default function EditClientPage() {
   const navigate = useNavigate()

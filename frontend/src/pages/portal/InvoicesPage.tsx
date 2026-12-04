@@ -6,7 +6,7 @@ import {
 } from '../../features/invoices/invoice.types'
 import { useMyInvoices } from '../../features/invoices/useInvoices'
 
-import './InvoicesPage.css'
+import '../../theme/tax-ridge/pages/portal/InvoicesPage.css'
 
 function formatCurrency(value: number) {
   return new Intl.NumberFormat('en-CA', {

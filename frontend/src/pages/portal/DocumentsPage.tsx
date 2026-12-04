@@ -5,7 +5,7 @@ import { useMyTaxCases } from '../../features/cases/useMyTaxCases'
 import { useMyDocuments } from '../../features/documents/useMyDocuments'
 import { useUploadDocument } from '../../features/documents/useUploadDocument'
 import { useDownloadDocument } from '../../features/documents/useDownloadDocument'
-import './DocumentsPage.css'
+import '../../theme/tax-ridge/pages/portal/DocumentsPage.css'
 
 function getCaseStatusLabel(status: CaseStatus | number) {
   switch (status) {

@@ -7,12 +7,12 @@ import {
 import { useTaxCases } from '../../features/cases/useTaxCases'
 import Pagination from '../../components/common/Pagination'
 
-import './StaffTaxCasesPage.css'
+import '../../theme/tax-ridge/pages/staff/StaffTaxCasesPage.css'
 
 function getStatusLabel(status: CaseStatus) {
   switch (status) {
     case CaseStatus.Draft:
-      return 'Draft'
+      return './theme/tax-ridge/'
 
     case CaseStatus.Open:
       return 'Open'

@@ -4,7 +4,7 @@ import Pagination from '../../components/common/Pagination'
 
 import { useClients } from '../../features/clients/useClients'
 
-import './ClientsPage.css'
+import '../../theme/tax-ridge/components/common/Pagination.css'
 
 export default function ClientsPage() {
   const [searchTerm, setSearchTerm] = useState('')

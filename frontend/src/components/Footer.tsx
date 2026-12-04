@@ -1,6 +1,6 @@
 import { Mail, MapPin, Phone } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import './Footer.css'
+import '../theme/tax-ridge/components/Footer.css'
 
 export default function Footer() {
   return (

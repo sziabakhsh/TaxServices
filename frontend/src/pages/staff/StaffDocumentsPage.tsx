@@ -18,7 +18,7 @@ import { useDeleteDocument } from '../../features/documents/useDeleteDocument'
 import { useAssignDocumentToCase } from '../../features/documents/useAssignDocumentToCase'
 import StaffDocumentSignature from '../../features/signatures/StaffDocumentSignature'
 
-import './StaffDocumentsPage.css'
+import '../../theme/tax-ridge/pages/staff/StaffDocumentsPage.css'
 
 const currentYear = new Date().getFullYear()
 

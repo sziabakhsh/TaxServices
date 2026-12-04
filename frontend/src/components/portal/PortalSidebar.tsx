@@ -8,7 +8,7 @@ import {
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../features/auth/useAuth'
-import './PortalSidebar.css'
+import '../../theme/tax-ridge/components/portal/PortalSidebar.css'
 
 export default function PortalSidebar() {
   const { user, logout } = useAuth()

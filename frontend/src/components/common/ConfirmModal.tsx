@@ -1,4 +1,4 @@
-import './ConfirmModal.css'
+import '../../theme/tax-ridge/components/common/ConfirmModal.css'
 
 type ConfirmModalProps = {
   isOpen: boolean

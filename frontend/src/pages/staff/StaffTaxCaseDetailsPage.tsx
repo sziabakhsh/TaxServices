@@ -21,7 +21,7 @@ import TaxCaseInformation from './taxCaseDetails/TaxCaseInformation'
 import TaxCaseEditForm from './taxCaseDetails/TaxCaseEditForm'
 import TaxCaseDocuments from './taxCaseDetails/TaxCaseDocuments'
 
-import './StaffTaxCaseDetailsPage.css'
+import '../../theme/tax-ridge/pages/staff/StaffTaxCaseDetailsPage.css'
 
 export default function StaffTaxCaseDetailsPage() {
   const { id } = useParams<{ id: string }>()

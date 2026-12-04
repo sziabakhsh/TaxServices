@@ -1,0 +1,28 @@
+/* Shared visual primitives */
+.container, .page-container { width: min(100% - 48px, 1200px); margin-inline: auto; }
+.section-eyebrow { color: #947744; font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.section-title { margin: .6rem 0 1rem; color: var(--color-navy); font-family: var(--font-serif); font-size: clamp(1.9rem, 3.5vw, 2.7rem); font-weight: 400; line-height: 1.2; }
+.section-copy { max-width: 48rem; color: var(--color-muted); line-height: 1.75; }
+.card, .panel, .form-card { border: 1px solid var(--color-border); border-radius: 2px; background: #fff; box-shadow: var(--shadow-sm); }
+input, select, textarea { color: var(--color-text); }
+input:focus, select:focus, textarea:focus { border-color: var(--color-brand) !important; box-shadow: 0 0 0 3px rgba(199,167,106,.18) !important; outline: 0; }
+
+/* Layout shell used by Navbar, PageHero, Footer and every public section */
+.section-shell { width: min(1248px, calc(100% - 40px)); margin-inline: auto; }
+
+/* Buttons */
+.brand-button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border: 0; border-radius: .7rem; padding: .875rem 1.5rem; color: #fff; font-size: .875rem; font-weight: 700; text-decoration: none; background: linear-gradient(135deg, var(--color-brand) 0%, var(--color-brand-strong) 100%); box-shadow: 0 10px 24px rgba(184,148,82,.22); transition: filter .15s ease, transform .15s ease; }
+.brand-button:hover { filter: brightness(.97); }
+.outline-button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border: 1px solid var(--color-brand); border-radius: .7rem; padding: .875rem 1.5rem; color: var(--color-brand-strong); background: rgba(255,255,255,.7); font-size: .875rem; font-weight: 700; text-decoration: none; transition: background-color .15s ease; }
+.outline-button:hover { background: var(--color-brand-soft); }
+
+/* Cards and icons */
+.glass-card { background: rgba(255,255,255,.92); border: 1px solid var(--color-border); box-shadow: var(--shadow-card); }
+.icon-box { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; background: var(--color-brand-soft); color: var(--color-brand-strong); }
+
+/* Form fields: label on top, full-width control */
+.field { display: grid; gap: .45rem; color: var(--color-navy); font-size: .8rem; font-weight: 700; }
+.field input, .field select, .field textarea { width: 100%; border: 1px solid var(--field-border); border-radius: var(--radius-sm); background: #fff; padding: .75rem .9rem; color: var(--color-navy); font-weight: 400; outline: none; transition: border-color .15s, box-shadow .15s; }
+.field input::placeholder, .field textarea::placeholder { color: #9aa3a9; }
+.field textarea { resize: vertical; }
+.field input:disabled, .field select:disabled, .field textarea:disabled { background: var(--color-surface-soft); cursor: not-allowed; }

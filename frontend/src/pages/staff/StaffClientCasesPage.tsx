@@ -7,7 +7,7 @@ import { useCreateTaxCase } from '../../features/cases/useCreateTaxCase'
 import { useEmployeeOptions } from '../../features/employees/useEmployeeOptions'
 import { useServices } from '../../features/services/useServices'
 
-import './StaffClientCasesPage.css'
+import '../../theme/tax-ridge/pages/staff/StaffClientCasesPage.css'
 
 function getCaseStatusLabel(status: number) {
   switch (status) {

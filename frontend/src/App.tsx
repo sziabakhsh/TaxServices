@@ -1,52 +1,61 @@
+import { Suspense, lazy } from 'react'
 import { Route, Routes, useParams } from 'react-router-dom'
-
-import './App.css'
-
+import './theme/tax-ridge/App.css'
 import HomePage from './pages/HomePage'
-import AboutPage from './pages/public/AboutPage'
-import ServicesPage from './pages/public/ServicesPage'
-import ServiceDetailPage from './pages/public/ServiceDetailPage'
-import ContactPage from './pages/public/ContactPage'
-import FaqPage from './pages/public/FaqPage'
-import StaffDashboardPage from './pages/staff/StaffDashboardPage'
-import StaffDocumentsPage from './pages/staff/StaffDocumentsPage'
-import CreateClientPage from './pages/staff/CreateClientPage'
-import EditClientPage from './pages/staff/EditClientPage'
-import SecurityPage from './pages/auth/SecurityPage'
-import SignatureDetailsPage from './pages/portal/SignatureDetailsPage'
-import InvoicesPage from './pages/portal/InvoicesPage'
-import InvoiceDetailsPage from './pages/portal/InvoiceDetailsPage'
-import LoginPage from './pages/auth/LoginPage'
-import RegisterPage from './pages/auth/RegisterPage'
-import PaymentSuccessPage from './pages/portal/PaymentSuccessPage'
-import PaymentCancelledPage from './pages/portal/PaymentCancelledPage'
-
-import PortalPage from './pages/portal/PortalPage'
-
 import ProtectedRoute from './components/ProtectedRoute'
-import ClientPortalLayout from './layouts/ClientPortalLayout/ClientPortalLayout'
-import ProfilePage from './pages/portal/ProfilePage'
-import CasesPage from './pages/portal/CasesPage'
-import CaseDetailsPage from './pages/portal/CaseDetailsPage'
-import ChangePasswordPage from './pages/auth/ChangePasswordPage'
-import DocumentsPage from './pages/portal/DocumentsPage'
-import SetPasswordPage from './pages/auth/SetPasswordPage'
-import StaffTaxCasesPage from './pages/staff/StaffTaxCasesPage'
 
-import StaffPortalLayout from './layouts/StaffPortalLayout/StaffPortalLayout'
-import ClientsPage from './pages/staff/ClientsPage'
-import StaffClientDocumentsPage from './pages/staff/StaffClientDocumentsPage'
-import StaffClientCasesPage from './pages/staff/StaffClientCasesPage'
-import StaffTaxCaseDetailsPage from './pages/staff/StaffTaxCaseDetailsPage'
-import EmployeesPage from './pages/staff/EmployeesPage'
-import StaffServicesPage from './pages/staff/StaffServicesPage'
-import ForgotPasswordPage from './pages/auth/ForgotPasswordPage'
-import ResetPasswordPage from './pages/auth/ResetPasswordPage'
-import SignaturesPage from './pages/portal/SignaturesPage'
-import StaffInvoicesPage from './pages/staff/StaffInvoicesPage'
-import FinancialReportsPage from './pages/staff/FinancialReportsPage'
-import CreateInvoicePage from './pages/staff/CreateInvoicePage'
-import StaffInvoiceDetailsPage from './pages/staff/StaffInvoiceDetailsPage'
+// Route-level code splitting: each page is downloaded only when its route is visited.
+// HomePage stays eager so the landing page paints without an extra request.
+const AboutPage = lazy(() => import('./pages/public/AboutPage'))
+const ServicesPage = lazy(() => import('./pages/public/ServicesPage'))
+const ServiceDetailPage = lazy(() => import('./pages/public/ServiceDetailPage'))
+const ContactPage = lazy(() => import('./pages/public/ContactPage'))
+const FaqPage = lazy(() => import('./pages/public/FaqPage'))
+const WorkflowPage = lazy(() => import('./pages/public/Workflow'))
+const StaffDashboardPage = lazy(() => import('./pages/staff/StaffDashboardPage'))
+const StaffDocumentsPage = lazy(() => import('./pages/staff/StaffDocumentsPage'))
+const CreateClientPage = lazy(() => import('./pages/staff/CreateClientPage'))
+const EditClientPage = lazy(() => import('./pages/staff/EditClientPage'))
+const SecurityPage = lazy(() => import('./pages/auth/SecurityPage'))
+const SignatureDetailsPage = lazy(() => import('./pages/portal/SignatureDetailsPage'))
+const InvoicesPage = lazy(() => import('./pages/portal/InvoicesPage'))
+const InvoiceDetailsPage = lazy(() => import('./pages/portal/InvoiceDetailsPage'))
+const LoginPage = lazy(() => import('./pages/auth/LoginPage'))
+const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'))
+const PaymentSuccessPage = lazy(() => import('./pages/portal/PaymentSuccessPage'))
+const PaymentCancelledPage = lazy(() => import('./pages/portal/PaymentCancelledPage'))
+const PortalPage = lazy(() => import('./pages/portal/PortalPage'))
+const ClientPortalLayout = lazy(() => import('./layouts/ClientPortalLayout/ClientPortalLayout'))
+const ProfilePage = lazy(() => import('./pages/portal/ProfilePage'))
+const CasesPage = lazy(() => import('./pages/portal/CasesPage'))
+const CaseDetailsPage = lazy(() => import('./pages/portal/CaseDetailsPage'))
+const ChangePasswordPage = lazy(() => import('./pages/auth/ChangePasswordPage'))
+const DocumentsPage = lazy(() => import('./pages/portal/DocumentsPage'))
+const SetPasswordPage = lazy(() => import('./pages/auth/SetPasswordPage'))
+const StaffTaxCasesPage = lazy(() => import('./pages/staff/StaffTaxCasesPage'))
+const StaffPortalLayout = lazy(() => import('./layouts/StaffPortalLayout/StaffPortalLayout'))
+const ClientsPage = lazy(() => import('./pages/staff/ClientsPage'))
+const StaffClientDocumentsPage = lazy(() => import('./pages/staff/StaffClientDocumentsPage'))
+const StaffClientCasesPage = lazy(() => import('./pages/staff/StaffClientCasesPage'))
+const StaffTaxCaseDetailsPage = lazy(() => import('./pages/staff/StaffTaxCaseDetailsPage'))
+const EmployeesPage = lazy(() => import('./pages/staff/EmployeesPage'))
+const StaffServicesPage = lazy(() => import('./pages/staff/StaffServicesPage'))
+const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage'))
+const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage'))
+const SignaturesPage = lazy(() => import('./pages/portal/SignaturesPage'))
+const StaffInvoicesPage = lazy(() => import('./pages/staff/StaffInvoicesPage'))
+const FinancialReportsPage = lazy(() => import('./pages/staff/FinancialReportsPage'))
+const CreateInvoicePage = lazy(() => import('./pages/staff/CreateInvoicePage'))
+const StaffInvoiceDetailsPage = lazy(() => import('./pages/staff/StaffInvoiceDetailsPage'))
+
+function RouteFallback() {
+  return (
+    <div className="route-fallback" role="status" aria-live="polite">
+      <span className="route-fallback__spinner" aria-hidden="true" />
+      <span className="route-fallback__label">Loading...</span>
+    </div>
+  )
+}
 
 function SimplePage({ title }: { title: string }) {
   return (
@@ -89,6 +98,7 @@ function RolePlaceholder({ title }: { title: string }) {
 
 export default function App() {
   return (
+    <Suspense fallback={<RouteFallback />}>
     <Routes>
       {/* Public routes */}
       <Route path="/" element={<HomePage />} />
@@ -97,6 +107,7 @@ export default function App() {
       <Route path="/services/:slug" element={<ServiceDetailRoute />} />
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/faq" element={<FaqPage />} />
+      <Route path="/workflow" element={<WorkflowPage />} />
       <Route path="/privacy" element={<SimplePage title="Privacy Policy" />} />
       <Route path="/terms" element={<SimplePage title="Terms of Service" />} />
 
@@ -232,5 +243,6 @@ export default function App() {
       {/* Fallback */}
       <Route path="*" element={<HomePage />} />
     </Routes>
+    </Suspense>
   )
 }

@@ -19,7 +19,7 @@ import EmployeeForm from './components/EmployeeForm'
 import EmployeeFilters from './components/EmployeeFilters'
 import EmployeesTable from './components/EmployeesTable'
 
-import './EmployeesPage.css'
+import '../../theme/tax-ridge/pages/staff/EmployeesPage.css'
 
 export default function EmployeesPage() {
   const { user } = useAuth()

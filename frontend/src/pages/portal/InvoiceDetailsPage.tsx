@@ -11,7 +11,7 @@ import { useMyPayments,
     useCreateCheckoutSession
  } from '../../features/payments/usePayments'
 
-import './InvoiceDetailsPage.css'
+import '../../theme/tax-ridge/pages/portal/InvoiceDetailsPage.css'
 
 function formatCurrency(value: number) {
   return new Intl.NumberFormat('en-CA', {

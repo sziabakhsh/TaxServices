@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { CaseStatus } from '../../features/cases/case.types'
 import { useMyClientProfile } from '../../features/clients/useMyClientProfile'
 import { useClientDashboard } from '../../features/dashboard/useStaffDashboard'
-import './PortalPage.css'
+import '../../theme/tax-ridge/pages/portal/PortalPage.css'
 
 function getStatusLabel(status: CaseStatus) {
   switch (status) {

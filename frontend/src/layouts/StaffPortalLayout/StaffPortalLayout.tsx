@@ -22,7 +22,7 @@ import {
 
 
 import { useAuth } from '../../features/auth/useAuth'
-import './StaffPortalLayout.css'
+import '../../theme/tax-ridge/layouts/StaffPortalLayout/StaffPortalLayout.css'
 
 export default function StaffPortalLayout() {
   const { user, logout } = useAuth()
