@@ -16,7 +16,7 @@ import {
   useTwoFactorStatus,
 } from '../../features/auth/useTwoFactor'
 
-import '../../theme/tax-ridge/pages/auth/SecurityPage.css'
+import '../../theme/classic/pages/auth/SecurityPage.css'
 
 type PendingAction =
   | 'enable'

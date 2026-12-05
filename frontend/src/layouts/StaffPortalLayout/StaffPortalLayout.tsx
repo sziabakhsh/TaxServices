@@ -22,7 +22,8 @@ import {
 
 
 import { useAuth } from '../../features/auth/useAuth'
-import '../../theme/tax-ridge/layouts/StaffPortalLayout/StaffPortalLayout.css'
+import '../../theme/classic/layouts/StaffPortalLayout/StaffPortalLayout.css'
+import { brand } from '../../theme/classic/brand'
 
 export default function StaffPortalLayout() {
   const { user, logout } = useAuth()
@@ -57,8 +58,8 @@ export default function StaffPortalLayout() {
           className="staff-layout__mobile-brand"
         >
           <img
-            src="/amazing-logo.png"
-            alt="Amazing Accountant and Tax Services"
+            src={brand.logo}
+            alt={brand.name}
             className="staff-layout__mobile-logo"
           />
         </NavLink>
@@ -103,8 +104,8 @@ export default function StaffPortalLayout() {
         <div className="staff-layout__brand">
           <NavLink to="/">
             <img
-              src="/amazing-logo.png"
-              alt="Amazing Accountant and Tax Services"
+              src={brand.logo}
+              alt={brand.name}
               className="staff-layout__logo"
             />
           </NavLink>

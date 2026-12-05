@@ -18,7 +18,7 @@ import InvoiceItems from './create-invoice/InvoiceItems'
 import InvoiceSummary from './create-invoice/InvoiceSummary'
 import type { InvoiceItemForm } from './create-invoice/invoiceFormTypes'
 
-import '../../theme/tax-ridge/pages/staff/CreateInvoicePage.css'
+import '../../theme/classic/pages/staff/CreateInvoicePage.css'
 
 function today() {
   return new Date().toISOString().slice(0, 10)

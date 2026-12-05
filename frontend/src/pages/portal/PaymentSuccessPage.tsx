@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../../services/http/api'
-import '../../theme/tax-ridge/pages/portal/PaymentResultPage.css'
+import '../../theme/classic/pages/portal/PaymentResultPage.css'
 
 type Confirmation = 'checking' | 'paid' | 'pending' | 'error'
 

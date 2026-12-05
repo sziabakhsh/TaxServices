@@ -8,7 +8,9 @@ import {
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../features/auth/useAuth'
-import '../../theme/tax-ridge/components/portal/PortalSidebar.css'
+import '../../theme/classic/components/portal/PortalSidebar.css'
+/theme/classic/
+import { brand } from '../../theme/tax-ridge/brand'
 
 export default function PortalSidebar() {
   const { user, logout } = useAuth()
@@ -23,8 +25,8 @@ export default function PortalSidebar() {
       <div className="portal-sidebar__logo-section">
         <NavLink to="/" className="portal-sidebar__logo-link">
           <img
-            src="/amazing-logo.png"
-            alt="Amazing Accountant and Tax Services"
+            src={brand.logo}
+            alt={brand.name}
             className="portal-sidebar__logo"
           />
         </NavLink>

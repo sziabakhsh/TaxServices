@@ -2,7 +2,7 @@ import { BadgeCheck, HeartHandshake, ShieldCheck, Target } from 'lucide-react'
 import PageHero from '../../components/PageHero'
 import Footer from '../../components/Footer'
 import Navbar from '../../components/Navbar'
-import '../../theme/tax-ridge/pages/public/AboutPage.css'
+import '../../theme/classic/pages/public/AboutPage.css'
 const values = [{ icon: HeartHandshake, title: 'Personalized service', text: 'We take the time to understand your situation instead of treating every client the same.' }, { icon: ShieldCheck, title: 'Privacy and care', text: 'Your financial information deserves careful handling, clear communication, and respect.' }, { icon: Target, title: 'Practical guidance', text: 'We focus on clear next steps and useful advice you can understand and act on.' }, { icon: BadgeCheck, title: 'Reliable support', text: 'Our goal is to make accounting and tax work feel organized, predictable, and manageable.' }]
 export default function AboutPage() {
     return (

@@ -10,7 +10,7 @@ import {
 
 import { useCreateClient } from '../../features/clients/useClients'
 
-import '../../theme/tax-ridge/pages/staff/CreateClientPage.css'
+import '../../theme/classic/pages/staff/CreateClientPage.css'
 
 export default function CreateClientPage() {
   const navigate = useNavigate()

@@ -1,6 +1,6 @@
 import { Suspense, lazy } from 'react'
 import { Route, Routes, useParams } from 'react-router-dom'
-import './theme/tax-ridge/App.css'
+import './theme/classic/App.css'
 import HomePage from './pages/HomePage'
 import ProtectedRoute from './components/ProtectedRoute'
 

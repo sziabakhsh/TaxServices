@@ -4,7 +4,7 @@ import { useClient } from '../../features/clients/useClient'
 import { useClientDocuments } from '../../features/documents/useClientDocuments'
 import { useUploadClientDocument } from '../../features/documents/useUploadClientDocument'
 import { downloadClientDocument } from '../../features/documents/documents.api'
-import '../../theme/tax-ridge/pages/staff/StaffClientDocumentsPage.css'
+import '../../theme/classic/pages/staff/StaffClientDocumentsPage.css'
 
 import { useClientTaxCases } from '../../features/cases/useClientTaxCases'
 

@@ -1,7 +1,7 @@
 .navbar { position:sticky; top:0; z-index:50; border-bottom:1px solid #eef2f5; background:rgba(255,255,255,.95); backdrop-filter:blur(10px); }
 .navbar__inner { height:82px; display:flex; align-items:center; justify-content:space-between; gap:1.5rem; }
 .navbar__brand { display:flex; flex-shrink:0; align-items:center; }
-.navbar__logo { height:64px; width:auto; object-fit:contain; }
+.navbar__logo { height:52px; width:auto; object-fit:contain; }
 .navbar__nav, .navbar__actions { display:flex; align-items:center; }
 .navbar__nav { gap:2rem; }
 .navbar__actions { gap:1rem; }

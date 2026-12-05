@@ -1,2 +1,0 @@
-.simple-page{min-height:100vh;padding:2.5rem;background:#fff;color:var(--color-navy)}.simple-page__title{margin:0;font-size:1.875rem}.simple-page__text{margin-top:.75rem;color:var(--color-muted)}
-.role-placeholder{display:grid;min-height:calc(100vh - 82px);place-items:center;padding:1.25rem;background:var(--color-surface-soft)}.role-placeholder__content{text-align:center}.role-placeholder__eyebrow{justify-content:center}.role-placeholder__copy{margin-left:auto;margin-right:auto}

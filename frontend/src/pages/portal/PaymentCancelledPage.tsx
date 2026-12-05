@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 
-import '../../theme/tax-ridge/pages/portal/PaymentResultPage.css'
+import '../../theme/classic/pages/portal/PaymentResultPage.css'
 
 export default function PaymentCancelledPage() {
   return (

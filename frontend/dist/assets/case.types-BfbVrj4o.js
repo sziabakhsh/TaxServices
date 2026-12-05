@@ -1,0 +1,1 @@
+var n=(r=>(r[r.Draft=1]="Draft",r[r.Open=2]="Open",r[r.InProgress=3]="InProgress",r[r.WaitingForClient=4]="WaitingForClient",r[r.Completed=5]="Completed",r[r.Cancelled=6]="Cancelled",r))(n||{});export{n as C};

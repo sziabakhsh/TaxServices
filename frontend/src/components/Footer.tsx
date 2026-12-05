@@ -1,13 +1,14 @@
 import { Mail, MapPin, Phone } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import '../theme/tax-ridge/components/Footer.css'
+import '../theme/classic/components/Footer.css'
+import { brand } from '../theme/classic/brand'
 
 export default function Footer() {
   return (
     <footer className="footer">
       <div className="footer__main section-shell">
         <div className="footer__brand-block">
-          <img src="/amazing-logo.png" alt="Amazing Accountant and Tax Services" className="footer__logo" />
+          <img src={brand.logoLight} alt={brand.name} className="footer__logo" />
           <p className="footer__description">Professional accounting and tax services designed to make your financial life simpler, clearer, and more organized.</p>
         </div>
         <div><h3 className="footer__heading">Company</h3><div className="footer__links"><Link to="/about">About Us</Link><Link to="/services">Services</Link><Link to="/faq">FAQ</Link><Link to="/contact">Contact</Link></div></div>

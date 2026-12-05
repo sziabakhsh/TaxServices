@@ -1,8 +1,0 @@
-/* Shared visual primitives */
-.container, .page-container { width: min(100% - 48px, 1200px); margin-inline: auto; }
-.section-eyebrow { color: #947744; font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
-.section-title { margin: .6rem 0 1rem; color: var(--color-navy); font-family: var(--font-serif); font-size: clamp(1.9rem, 3.5vw, 2.7rem); font-weight: 400; line-height: 1.2; }
-.section-copy { max-width: 48rem; color: var(--color-muted); line-height: 1.75; }
-.card, .panel, .form-card { border: 1px solid var(--color-border); border-radius: 2px; background: #fff; box-shadow: var(--shadow-sm); }
-input, select, textarea { color: var(--color-text); }
-input:focus, select:focus, textarea:focus { border-color: var(--color-brand) !important; box-shadow: 0 0 0 3px rgba(199,167,106,.18) !important; outline: 0; }

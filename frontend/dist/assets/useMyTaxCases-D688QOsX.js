@@ -1,0 +1,1 @@
+import{u as a}from"./useQuery-Mkb-2FxX.js";import{g as s,a as r}from"./case.api-LszX56l3.js";function t(){return a({queryKey:["tax-cases","me"],queryFn:s})}function n(e){return a({queryKey:["tax-case","me",e],queryFn:()=>r(e),enabled:!!e})}export{n as a,t as u};

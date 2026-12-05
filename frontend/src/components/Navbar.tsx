@@ -2,7 +2,8 @@ import { ChevronDown, Menu, Search, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../features/auth/useAuth'
-import '../theme/tax-ridge/components/Navbar.css' 
+import '../theme/classic/components/Navbar.css' 
+import { brand } from '../theme/classic/brand'
 
 export default function Navbar() {
   const { user, isAuthenticated, isLoading, logout } = useAuth()
@@ -26,7 +27,7 @@ export default function Navbar() {
     <header className="navbar">
       <div className="navbar__inner section-shell">
         <Link to="/" onClick={close} className="navbar__brand" aria-label="Amazing Accountant and Tax Services home">
-          <img src="/amazing-logo.png" alt="Amazing Accountant and Tax Services" className="navbar__logo" />
+          <img src={brand.logo} alt={brand.name} className="navbar__logo" />
         </Link>
 
         <nav className="navbar__nav" aria-label="Primary navigation">

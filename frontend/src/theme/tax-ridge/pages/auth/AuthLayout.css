@@ -30,8 +30,8 @@
 .auth-layout__logo {
   display: block;
   width: auto;
-  max-width: 220px;
-  height: 64px;
+  max-width: 100%;
+  height: 46px;
   object-fit: contain;
 }
 

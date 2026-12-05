@@ -4,7 +4,7 @@ import { Eye, EyeOff } from 'lucide-react'
 
 import { useSetPassword } from '../../features/auth/useSetPassword'
 import AuthLayout from './AuthLayout'
-import '../../theme/tax-ridge/pages/auth/AuthForms.css'
+import '../../theme/classic/pages/auth/AuthForms.css'
 
 export default function SetPasswordPage() {
   const [searchParams] = useSearchParams()

@@ -20,7 +20,7 @@ import {
 } from 'lucide-react'
 
 import { useAuth } from '../../features/auth/useAuth'
-import '../../theme/tax-ridge/layouts/ClientPortalLayout/ClientPortalLayout.css'
+import '../../theme/classic/layouts/ClientPortalLayout/ClientPortalLayout.css'
 
 export default function ClientPortalLayout() {
   const { logout } = useAuth()

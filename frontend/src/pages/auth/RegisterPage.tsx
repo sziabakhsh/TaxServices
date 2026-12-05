@@ -12,7 +12,7 @@ import {
 import { useAuth } from '../../features/auth/useAuth'
 import AuthLayout from './AuthLayout'
 
-import '../../theme/tax-ridge/pages/auth/AuthForms.css'
+import '../../theme/classic/pages/auth/AuthForms.css'
 
 export default function RegisterPage() {
   const { register } = useAuth()

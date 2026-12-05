@@ -1,0 +1,1 @@
+var e=(d=>(d[d.Draft=1]="Draft",d[d.Issued=2]="Issued",d[d.Paid=3]="Paid",d[d.Overdue=4]="Overdue",d[d.Cancelled=5]="Cancelled",d))(e||{});const r={1:"Draft",2:"Issued",3:"Paid",4:"Overdue",5:"Cancelled"};export{e as I,r as i};

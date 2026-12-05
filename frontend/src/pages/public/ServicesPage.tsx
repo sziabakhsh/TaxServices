@@ -13,7 +13,7 @@ import PageHero from '../../components/PageHero'
 import Footer from '../../components/Footer'
 import Navbar from '../../components/Navbar'
 
-import '../../theme/tax-ridge/pages/public/ServicesPage.css'
+import '../../theme/classic/pages/public/ServicesPage.css'
 
 type Service = {
   href: string

@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react'
 import Navbar from '../../components/Navbar'
 import Footer from '../../components/Footer'
 import PageHero from '../../components/PageHero'
-import '../../theme/tax-ridge/pages/public/Workflow.css'
+import '../../theme/classic/pages/public/Workflow.css'
 
 
 export default function Workflow() {
