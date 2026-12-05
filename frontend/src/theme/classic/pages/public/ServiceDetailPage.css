@@ -1,1 +1,16 @@
 .service-detail{padding:5rem 0}.service-detail__layout{display:grid;grid-template-columns:1.1fr .9fr;gap:3rem}.service-detail__points{display:grid;gap:1rem;margin-top:2rem}.service-detail__point{display:flex;align-items:flex-start;gap:.75rem}.service-detail__point svg{flex-shrink:0;margin-top:.125rem;color:var(--color-brand)}.service-detail__point span{color:var(--color-text);font-size:.875rem;font-weight:600}.service-detail__cta-wrap{border-radius:1.75rem;padding:2rem;background:var(--color-brand-soft)}.service-detail__cta{border-radius:1rem;padding:2rem;background:#fff;box-shadow:0 4px 12px rgba(17,91,137,.08)}.service-detail__cta h3{margin:0;color:var(--color-navy);font-size:1.5rem}.service-detail__cta p{margin:.75rem 0 0;color:var(--color-muted);font-size:.875rem;line-height:1.5rem}.service-detail__button{margin-top:1.5rem}@media(max-width:900px){.service-detail__layout{grid-template-columns:1fr}}
+
+/* Added for data-driven service pages (descriptions, fee box, band, related links) */
+.service-detail__point-body span{display:block}
+.service-detail__point-body p{margin:.35rem 0 0;color:var(--color-muted);font-size:.8125rem;line-height:1.5rem}
+.service-detail__price{margin:.75rem 0 0;color:var(--color-brand);font-size:2rem;font-weight:700;line-height:1.1}
+.service-detail__price small{display:block;margin-top:.25rem;color:var(--color-muted);font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.service-detail__band{padding:3.5rem 0;background:var(--color-navy);color:#fff}
+.service-detail__band-inner{display:grid;grid-template-columns:1.4fr .8fr;gap:2.5rem;align-items:center}
+.service-detail__band h2{margin:0;color:#fff;font-size:1.75rem}
+.service-detail__band p{margin:.75rem 0 0;color:rgba(255,255,255,.85);line-height:1.6}
+.service-detail__band-button{justify-self:start}
+.service-detail__related{padding:2rem 0 3rem}
+.service-detail__related ul{display:flex;flex-wrap:wrap;gap:.75rem;margin:1rem 0 0;padding:0;list-style:none}
+.service-detail__related a{display:inline-block;padding:.5rem 1rem;border:1px solid var(--color-border);border-radius:999px;color:var(--color-navy);font-size:.875rem;font-weight:600}
+@media(max-width:900px){.service-detail__band-inner{grid-template-columns:1fr}}

@@ -1,16 +1,11 @@
 import type { ReactNode } from 'react'
-import { ArrowRight, BadgeCheck, Building2, Calculator, Clock3, FileCheck2, FileText, Headphones, ShieldCheck, Tags, UserRound } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Clock3, Headphones, ShieldCheck, Tags } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { servicePath, services } from '../data/services'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
-import '../theme/classic/pages/HomePage.css'
+import '../theme/tax-ridge/pages/HomePage.css'
 
-const services = [
-  { icon: UserRound, title: 'Individual Tax Services', text: 'Maximize your refund and minimize your tax burden.' },
-  { icon: Building2, title: 'Business Tax Services', text: 'Strategic tax planning for your business growth.' },
-  { icon: Calculator, title: 'Accounting Services', text: 'Keep your finances organized and on track.' },
-  { icon: FileText, title: 'Bookkeeping Services', text: 'Accurate records for better business decisions.' },
-  { icon: FileCheck2, title: 'Tax Filing & Compliance', text: 'Stay compliant with confidence and peace of mind.' },
-]
 const benefits = [
   { icon: BadgeCheck, title: 'Experienced Professionals', text: 'Skilled and knowledgeable team' },
   { icon: Headphones, title: 'Personalized Approach', text: 'Solutions tailored to your needs' },
@@ -39,7 +34,7 @@ export default function HomePage() {
       <div className="home-hero__shape home-hero__shape--one"/><div className="home-hero__shape home-hero__shape--two"/>
     </section>
 
-    <section id="services" className="home-section"><div className="section-shell"><div className="home-section__header"><div><Eyebrow>OUR SERVICES</Eyebrow><h2 className="home-section__title">Comprehensive Tax & Accounting Solutions</h2><p className="home-section__copy">We offer a full range of accounting and tax services for individuals and businesses. Our goal is to make your financial life easier and more secure.</p></div><a href="/services" className="home-section__link">View All Services <ArrowRight size={17}/></a></div><div className="home-services">{services.map(({icon:Icon,title,text})=><article key={title} className="glass-card home-service-card"><div className="home-service-card__icon"><Icon size={27}/></div><h3>{title}</h3><p>{text}</p><a href="/contact">Learn More <ArrowRight size={14}/></a></article>)}</div></div></section>
+    <section id="services" className="home-section"><div className="section-shell"><div className="home-section__header"><div><Eyebrow>OUR SERVICES</Eyebrow><h2 className="home-section__title">Comprehensive Tax & Accounting Solutions</h2><p className="home-section__copy">We offer a full range of accounting and tax services for individuals and businesses. Our goal is to make your financial life easier and more secure.</p></div><a href="/services" className="home-section__link">View All Services <ArrowRight size={17}/></a></div><div className="home-services">{services.map(({slug,icon:Icon,cardTitle,homeText})=><article key={slug} className="glass-card home-service-card"><div className="home-service-card__icon"><Icon size={27}/></div><h3>{cardTitle}</h3><p>{homeText}</p><Link to={servicePath(slug)}>Learn More <ArrowRight size={14}/></Link></article>)}</div></div></section>
 
     <section id="about" className="home-why"><div className="section-shell"><Eyebrow>WHY CHOOSE US?</Eyebrow><div className="home-why__layout"><h2 className="home-section__title">A better way to manage your finances.</h2><div className="home-benefits">{benefits.map(({icon:Icon,title,text})=><div key={title} className="home-benefit"><Icon size={28}/><div><h3>{title}</h3><p>{text}</p></div></div>)}</div></div></div></section>
 
