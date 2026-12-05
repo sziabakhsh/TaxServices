@@ -1,16 +1,17 @@
 import type { ReactNode } from 'react'
-import { ArrowRight, BadgeCheck, Clock3, Headphones, ShieldCheck, Tags } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Clock3, Lightbulb, LockKeyhole, MessagesSquare, ShieldCheck, UserRoundCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { servicePath, services } from '../data/services'
+import { brand } from '@theme/brand'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
-import '../theme/tax-ridge/pages/HomePage.css'
+import '@theme/pages/HomePage.css'
 
-const benefits = [
-  { icon: BadgeCheck, title: 'Experienced Professionals', text: 'Skilled and knowledgeable team' },
-  { icon: Headphones, title: 'Personalized Approach', text: 'Solutions tailored to your needs' },
-  { icon: ShieldCheck, title: 'Secure & Confidential', text: 'Your data is always protected' },
-  { icon: Tags, title: 'Competitive Pricing', text: 'Quality service at fair rates' },
+const benefits: { icon: typeof BadgeCheck; title: string; text?: string }[] = [
+  { icon: MessagesSquare, title: 'Clear communication' },
+  { icon: Lightbulb, title: 'Practical, considered advice' },
+  { icon: UserRoundCheck, title: 'Personal attention' },
+  { icon: LockKeyhole, title: 'Secure online collaboration' },
 ]
 function Eyebrow({ children }: { children: ReactNode }) { return <div className="home-eyebrow"><span />{children}</div> }
 
@@ -19,10 +20,10 @@ export default function HomePage() {
     <section className="home-hero">
       <div className="home-hero__inner section-shell">
         <div className="home-hero__content">
-          <Eyebrow>YOUR TRUSTED PARTNER IN FINANCIAL SUCCESS</Eyebrow>
-          <h1 className="home-hero__title">Professional Accounting<br/><span>and Tax Services</span></h1>
-          <p className="home-hero__text">We provide reliable, accurate, and personalized accounting and tax solutions for individuals and businesses. Let us help you save time, reduce stress, and achieve your financial goals.</p>
-          <div className="home-hero__actions"><a href="/services" className="brand-button">Our Services <ArrowRight size={18}/></a><a href="/contact" className="outline-button">Get Free Consultation</a></div>
+          <Eyebrow>{brand.name}</Eyebrow>
+          <h1 className="home-hero__title">Tax Expertise.<br/><span>Personal Attention.</span></h1>
+          <p className="home-hero__text">Tax challenges deserve more than a quick answer. Professional tax services, practical solutions, and personalized support for individuals and businesses.</p>
+          <div className="home-hero__actions"><a href="/contact" className="brand-button">Discuss Your Tax Needs <ArrowRight size={18}/></a><a href="/services" className="outline-button">Explore Our Services</a></div>
           <div className="home-hero__trust">
             <div className="home-trust-item"><ShieldCheck size={30}/><div><strong>Trusted & Reliable</strong><span>Your success is our priority</span></div></div>
             <div className="home-trust-item"><BadgeCheck size={30}/><div><strong>Expert Guidance</strong><span>Years of experience</span></div></div>
@@ -34,13 +35,14 @@ export default function HomePage() {
       <div className="home-hero__shape home-hero__shape--one"/><div className="home-hero__shape home-hero__shape--two"/>
     </section>
 
-    <section id="services" className="home-section"><div className="section-shell"><div className="home-section__header"><div><Eyebrow>OUR SERVICES</Eyebrow><h2 className="home-section__title">Comprehensive Tax & Accounting Solutions</h2><p className="home-section__copy">We offer a full range of accounting and tax services for individuals and businesses. Our goal is to make your financial life easier and more secure.</p></div><a href="/services" className="home-section__link">View All Services <ArrowRight size={17}/></a></div><div className="home-services">{services.map(({slug,icon:Icon,cardTitle,homeText})=><article key={slug} className="glass-card home-service-card"><div className="home-service-card__icon"><Icon size={27}/></div><h3>{cardTitle}</h3><p>{homeText}</p><Link to={servicePath(slug)}>Learn More <ArrowRight size={14}/></Link></article>)}</div></div></section>
+    <section id="services" className="home-section"><div className="section-shell"><div className="home-section__header"><div><Eyebrow>More than tax filing</Eyebrow><h2 className="home-section__title">Practical solutions when you need them.</h2><p className="home-section__copy">From annual tax filings to questions that need a closer look, our team helps you understand your tax position, address challenges, and move forward with confidence.</p></div><a href="/services" className="home-section__link">View All Services <ArrowRight size={17}/></a></div><div className="home-services">{services.map(({slug,icon:Icon,cardTitle,homeText})=><article key={slug} className="glass-card home-service-card"><div className="home-service-card__icon"><Icon size={27}/></div><h3>{cardTitle}</h3><p>{homeText}</p><Link to={servicePath(slug)}>Learn More <ArrowRight size={14}/></Link></article>)}</div></div></section>
 
-    <section id="about" className="home-why"><div className="section-shell"><Eyebrow>WHY CHOOSE US?</Eyebrow><div className="home-why__layout"><h2 className="home-section__title">A better way to manage your finances.</h2><div className="home-benefits">{benefits.map(({icon:Icon,title,text})=><div key={title} className="home-benefit"><Icon size={28}/><div><h3>{title}</h3><p>{text}</p></div></div>)}</div></div></div></section>
+    <section id="about" className="home-why"><div className="section-shell"><Eyebrow>A clear path forward</Eyebrow><div className="home-why__layout"><div className="home-why__intro"><h2 className="home-section__title">When tax matters become complicated, you deserve a thoughtful response.</h2><p className="home-why__text">We take the time to understand the issue, explain your options, and outline a practical next step. Our services are available throughout the year—not only at tax time.</p><Link to="/workflow" className="home-why__link">See How It Works <ArrowRight size={17}/></Link></div><div><div className="home-why__label">Our approach</div><div className="home-benefits">{benefits.map(({icon:Icon,title,text})=><div key={title} className="home-benefit"><Icon size={28}/><div><h3>{title}</h3>{text&&<p>{text}</p>}</div></div>)}</div></div></div></div></section>
 
-    <section id="resources" className="home-process"><div className="section-shell home-process__layout"><div><Eyebrow>HOW IT WORKS</Eyebrow><h2 className="home-section__title">Simple, professional, and built around you.</h2><p className="home-section__copy">From your first conversation to completed tax work, we keep the process clear and organized so you always know what comes next.</p><div className="home-steps">{[['1','Tell us what you need','Choose the service that best fits your personal or business needs.'],['2','Work with our team','Get clear guidance and a personalized approach throughout the process.'],['3','Stay organized and informed','Access your information and keep your tax matters moving forward.']].map(([n,t,x])=><div key={n} className="home-step"><span>{n}</span><div><h3>{t}</h3><p>{x}</p></div></div>)}</div></div><div className="home-security"><div className="home-security__card"><ShieldCheck size={42}/><h3>Your information matters.</h3><p>We design our client experience around clarity, privacy, and dependable service.</p><a href="/contact">Talk to us <ArrowRight size={17}/></a></div></div></div></section>
+    <section id="resources" className="home-process"><div className="section-shell home-process__layout"><div><Eyebrow>Your experience with Tax Ridge</Eyebrow><h2 className="home-section__title">Six steps. Clear expectations.</h2><p className="home-section__copy">We’ll explain what happens at each stage so you know what to expect and what is needed from you.</p><div className="home-steps">{[['1','Initial inquiry','Contact us with a brief description of your tax needs. Please do not send sensitive personal or tax documents through the public contact form.'],['2','Scope & fees','We clarify the services required, identify any limitations, and confirm the applicable fee before work begins.'],['3','Approval & filing','You review and approve the completed return or filing before we submit it where electronic filing is available and permitted.']].map(([n,t,x])=><div key={n} className="home-step"><span>{n}</span><div><h3>{t}</h3><p>{x}</p></div></div>)}</div><Link to="/workflow" className="home-process__link">See all six steps <ArrowRight size={15}/></Link></div><div className="home-security"><div className="home-security__card"><ShieldCheck size={42}/><h3>Your information deserves care.</h3><p>We use secure communication and document-sharing procedures for client work. The exact method and instructions will be provided directly during onboarding.</p><Link to="/contact">Start with an inquiry <ArrowRight size={17}/></Link></div></div></div></section>
 
-    <section id="faq" className="home-faq"><div className="section-shell home-faq__inner"><Eyebrow>FAQ</Eyebrow><h2 className="home-section__title">Questions? We’re here to help.</h2><p>We’ll build a complete FAQ and resource center here as the public content grows.</p></div></section>
-    <section id="contact" className="home-cta"><div className="section-shell home-cta__inner"><div><div className="home-cta__kicker">LET’S GET STARTED</div><h2>Ready to make tax time easier?</h2><p>Connect with Amazing Accountant and Tax Services to discuss your accounting or tax needs.</p></div><a href="/contact" className="home-cta__button">Get Free Consultation <ArrowRight size={18}/></a></div></section>
+    <section id="partner" className="home-faq"><div className="section-shell home-faq__inner"><Eyebrow>A dependable tax partner</Eyebrow><h2 className="home-section__title">Experience that looks beyond the return.</h2><p>With more than 10 years of experience in tax and accounting, our team understands that every client’s circumstances are different. We focus on the details, explain what matters, and help you make informed decisions.</p><Link to="/about" className="home-section__link">Get to know Tax Ridge <ArrowRight size={17}/></Link></div></section>
+    <section id="contact" className="home-cta"><div className="section-shell home-cta__inner"><div><div className="home-cta__kicker">Start a conversation</div><h2>Let’s understand what you need.</h2><p>Tell us a little about your tax matter. We’ll review your inquiry and respond within two business days.</p></div><Link to="/contact" className="home-cta__button">Contact Tax Ridge <ArrowRight size={18}/></Link></div></section>
+      <section id="faq" className="home-faq home-faq--soft"><div className="section-shell home-faq__inner"><Eyebrow>FAQ</Eyebrow><h2 className="home-section__title">Questions? We’re here to help.</h2><p>Find quick answers to common questions about our services and how the client experience works.</p><Link to="/faq" className="home-section__link">Read the FAQ <ArrowRight size={17}/></Link></div></section>
   </main><Footer/></div>
 }

@@ -22,7 +22,7 @@ import { useSignDocumentSignature } from '../../features/signatures/useSignDocum
 import { useDeclineDocumentSignature } from '../../features/signatures/useDeclineDocumentSignature'
 
 import { getStatusLabel, getStatusClassName, SignatureDocumentSection, SignatureMetadataSection, SignatureSignSection, SignatureResultSection } from './SignatureDetailsSections'
-import '../../theme/classic/pages/portal/SignatureDetailsPage.css'
+import '@theme/pages/portal/SignatureDetailsPage.css'
 
 export default function SignatureDetailsPage() {
   const { id } = useParams()

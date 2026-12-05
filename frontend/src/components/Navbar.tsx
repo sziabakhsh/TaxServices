@@ -2,8 +2,8 @@ import { ChevronDown, Menu, Search, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../features/auth/useAuth'
-import '../theme/classic/components/Navbar.css' 
-import { brand } from '../theme/classic/brand'
+import '@theme/components/Navbar.css' 
+import { brand } from '@theme/brand'
 
 export default function Navbar() {
   const { user, isAuthenticated, isLoading, logout } = useAuth()

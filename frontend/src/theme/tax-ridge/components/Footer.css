@@ -2,7 +2,7 @@
 .footer__main { display:grid; grid-template-columns:1.5fr 1fr 1fr 1.2fr; gap:2.5rem; padding-top:3.5rem; padding-bottom:3.5rem; }
 .footer__logo { height:46px; width:auto; }
 .footer__description { max-width:24rem; margin:1.25rem 0 0; color:rgba(255,255,255,.65); font-size:.875rem; line-height:1.5rem; }
-.footer__heading { margin:0; font-size:.875rem; }
+.footer__heading { margin:0; color:#fff; font-family:var(--font-serif); font-size:1.0625rem; font-weight:400; letter-spacing:.01em; }
 .footer__links,.footer__contact-list { display:grid; gap:.75rem; margin-top:1rem; color:rgba(255,255,255,.65); font-size:.875rem; }
 .footer__links a:hover,.footer__legal-links a:hover { color:#fff; }
 .footer__contact-item { display:flex; gap:.75rem; }

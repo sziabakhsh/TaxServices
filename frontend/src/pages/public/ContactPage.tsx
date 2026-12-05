@@ -5,9 +5,11 @@ import { Mail, MapPin, Phone, Send } from 'lucide-react'
 import Navbar from '../../components/Navbar'
 import Footer from '../../components/Footer'
 import PageHero from '../../components/PageHero'
+import { services } from '../../data/services'
+import { brand } from '@theme/brand'
 import { createContactUs } from '../../features/contact/contact.api'
 import type { CreateContactUsRequest } from '../../features/contact/contact.types'
-import '../../theme/classic/pages/public/ContactPage.css'
+import '@theme/pages/public/ContactPage.css'
 
 const initialForm: CreateContactUsRequest = {
   firstName: '',
@@ -19,25 +21,35 @@ const initialForm: CreateContactUsRequest = {
 
 const contactDetails = [
   {
-    Icon: Phone,
-    title: 'Phone',
-    text: 'Contact information coming soon'
-  },
-  {
     Icon: Mail,
     title: 'Email',
-    text: 'Send us a message online'
+    text: '[Insert business email]'
+  },
+  {
+    Icon: Phone,
+    title: 'Phone',
+    text: 'Text message and voicemail only'
   },
   {
     Icon: MapPin,
-    title: 'Service area',
-    text: 'Serving individuals and businesses'
+    title: 'Service',
+    text: 'Online throughout the year'
   }
+]
+
+// Service choices come from the shared services data, plus a generic option.
+const serviceOptions = [
+  ...services.map(service => service.cardTitle),
+  'Other inquiry'
 ]
 
 export default function ContactPage() {
   const [formData, setFormData] =
     useState<CreateContactUsRequest>(initialForm)
+
+  // Form-only fields (not part of the contact API model).
+  const [service, setService] = useState('')
+  const [consent, setConsent] = useState(false)
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -62,10 +74,18 @@ export default function ContactPage() {
     setLoading(true)
 
     try {
-      await createContactUs(formData)
+      // The API has no "service" field yet, so a chosen service is sent as the first line of the message.
+      await createContactUs({
+        ...formData,
+        message: service
+          ? `Service: ${service}\n\n${formData.message}`
+          : formData.message
+      })
 
       setSuccess(true)
       setFormData(initialForm)
+      setService('')
+      setConsent(false)
     } catch (err) {
       console.error('Contact Us submission failed:', err)
       setError(
@@ -82,25 +102,34 @@ export default function ContactPage() {
 
       <main>
         <PageHero
-          eyebrow="CONTACT US"
-          title="Let’s talk about what you need."
-          text="Tell us a little about your accounting or tax needs and we’ll help you understand the next step."
+          eyebrow="Contact Tax Ridge"
+          title="Let’s talk about your tax needs."
+          text="Tell us a little about what you need help with. We aim to respond to inquiries within two business days."
         />
 
         <section className="contact-page">
           <div className="section-shell contact-page__layout">
 
             <div>
-              <div className="section-eyebrow">GET IN TOUCH</div>
+              <div className="section-eyebrow">Start a conversation</div>
 
               <h2 className="section-title">
-                We’re here to help.
+                How can we help?
               </h2>
 
               <p className="section-copy">
-                Use the form to send a message. Our team will
-                review your request and get back to you.
+                Whether you need personal tax preparation, corporate
+                tax services, or help understanding a tax issue, a
+                short description is a good place to start.
               </p>
+
+              <div className="contact-page__notice">
+                Please do not include your Social Insurance Number,
+                date of birth, banking details, CRA account
+                information, tax slips, or copies of identification
+                in this form. We will arrange an appropriate secure
+                method if documents are required.
+              </div>
 
               <div className="contact-page__details">
                 {contactDetails.map(({ Icon, title, text }) => (
@@ -119,6 +148,11 @@ export default function ContactPage() {
                   </div>
                 ))}
               </div>
+
+              <p className="contact-page__note">
+                Our phone line is not staffed for live calls. Please
+                leave a voicemail or send a text message.
+              </p>
             </div>
 
             <form
@@ -184,17 +218,48 @@ export default function ContactPage() {
                 </label>
 
                 <label className="field contact-page__full">
-                  <span>How can we help?</span>
+                  <span>Service</span>
+                  <select
+                    name="service"
+                    value={service}
+                    onChange={e => setService(e.target.value)}
+                    disabled={loading}
+                  >
+                    <option value="">Select a service</option>
+                    {serviceOptions.map(option => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="field contact-page__full">
+                  <span>Brief description</span>
                   <textarea
                     name="message"
                     rows={6}
-                    placeholder="Tell us briefly what you need help with..."
+                    placeholder="Please describe the type of assistance you are looking for. Do not include confidential information."
                     value={formData.message}
                     onChange={handleChange}
                     required
-                    maxLength={2000}
+                    maxLength={1950}
                     disabled={loading}
                   />
+                </label>
+
+                <label className="contact-page__consent contact-page__full">
+                  <input
+                    type="checkbox"
+                    checked={consent}
+                    onChange={e => setConsent(e.target.checked)}
+                    required
+                    disabled={loading}
+                  />
+                  <span>
+                    I agree that {brand.name} may use the information
+                    provided to respond to my inquiry.
+                  </span>
                 </label>
 
               </div>
@@ -218,7 +283,7 @@ export default function ContactPage() {
                 disabled={loading}
               >
                 <Send size={17} />
-                {loading ? 'Sending...' : 'Send message'}
+                {loading ? 'Sending...' : 'Send inquiry'}
               </button>
 
             </form>

@@ -1,1 +1,0 @@
-import{u as r}from"./useQuery-Mkb-2FxX.js";import{d as s}from"./case.api-LszX56l3.js";function t(e){return r({queryKey:["tax-cases","client",e],queryFn:()=>{if(!e)throw new Error("Client ID is required.");return s(e)},enabled:!!e})}export{t as u};

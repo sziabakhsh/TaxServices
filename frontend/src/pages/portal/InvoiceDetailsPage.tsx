@@ -11,7 +11,7 @@ import { useMyPayments,
     useCreateCheckoutSession
  } from '../../features/payments/usePayments'
 
-import '../../theme/classic/pages/portal/InvoiceDetailsPage.css'
+import '@theme/pages/portal/InvoiceDetailsPage.css'
 
 function formatCurrency(value: number) {
   return new Intl.NumberFormat('en-CA', {

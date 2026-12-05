@@ -5,8 +5,8 @@ import Footer from '../../components/Footer'
 import PageHero from '../../components/PageHero'
 import Seo from '../../components/Seo'
 import { getService, servicePath, services } from '../../data/services'
-import { brand } from '../../theme/tax-ridge/brand'
-import '../../theme/tax-ridge/pages/public/ServiceDetailPage.css'
+import { brand } from '@theme/brand'
+import '@theme/pages/public/ServiceDetailPage.css'
 
 export default function ServiceDetailPage({ slug }: { slug: string }) {
   const service = getService(slug)

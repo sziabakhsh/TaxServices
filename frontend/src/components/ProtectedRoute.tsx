@@ -6,7 +6,7 @@ import {
 
 import { useAuth } from '../features/auth/useAuth'
 
-import '../theme/classic/components/ProtectedRoute.css'
+import '@theme/components/ProtectedRoute.css'
 
 export default function ProtectedRoute({
   roles,

@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { useForgotPassword } from '../../features/auth/useForgotPassword'
 
 import AuthLayout from './AuthLayout'
-import '../../theme/classic/pages/auth/AuthForms.css'
+import '@theme/pages/auth/AuthForms.css'
 
 export default function ForgotPasswordPage() {
   const forgotPasswordMutation =

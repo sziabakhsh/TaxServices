@@ -1,4 +1,4 @@
-import '../../theme/classic/components/common/ConfirmModal.css'
+import '@theme/components/common/ConfirmModal.css'
 
 type ConfirmModalProps = {
   isOpen: boolean

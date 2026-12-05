@@ -1,1 +1,0 @@
-import{u as n}from"./useQuery-Mkb-2FxX.js";import{e as r}from"./index-C9eYTlZe.js";async function t(e){return(await r.get(`/Clients/${e}`)).data}function o(e){return n({queryKey:["client",e],queryFn:()=>t(e),enabled:!!e})}export{o as u};

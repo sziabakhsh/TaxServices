@@ -6,9 +6,9 @@ import Footer from '../../components/Footer'
 import Navbar from '../../components/Navbar'
 import Seo from '../../components/Seo'
 import { servicePath, services } from '../../data/services'
-import { brand } from '../../theme/tax-ridge/brand'
+import { brand } from '@theme/brand'
 
-import '../../theme/tax-ridge/pages/public/ServicesPage.css'
+import '@theme/pages/public/ServicesPage.css'
 
 export default function ServicesPage() {
   return (

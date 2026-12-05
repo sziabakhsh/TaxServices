@@ -5,7 +5,7 @@ import { useMyTaxCases } from '../../features/cases/useMyTaxCases'
 import { useMyDocuments } from '../../features/documents/useMyDocuments'
 import { useUploadDocument } from '../../features/documents/useUploadDocument'
 import { useDownloadDocument } from '../../features/documents/useDownloadDocument'
-import '../../theme/classic/pages/portal/DocumentsPage.css'
+import '@theme/pages/portal/DocumentsPage.css'
 
 function getCaseStatusLabel(status: CaseStatus | number) {
   switch (status) {

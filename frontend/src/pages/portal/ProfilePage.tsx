@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react'
 import { useMyClientProfile } from '../../features/clients/useMyClientProfile'
 import { useUpdateMyClientProfile } from '../../features/clients/useUpdateMyClientProfile'
-import '../../theme/classic/pages/portal/ProfilePage.css'
+import '@theme/pages/portal/ProfilePage.css'
 
 export default function ProfilePage() {
   const {

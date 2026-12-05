@@ -33,7 +33,7 @@ import { InvoiceItemsTable } from './invoice-details/InvoiceItemsTable'
 import { InvoiceTotals } from './invoice-details/InvoiceTotals'
 import { formatCurrency, formatDateTime } from './invoice-details/invoiceFormatters'
 
-import '../../theme/classic/pages/staff/StaffInvoiceDetailsPage.css'
+import '@theme/pages/staff/StaffInvoiceDetailsPage.css'
 
 function getErrorMessage(error: unknown) {
   if (

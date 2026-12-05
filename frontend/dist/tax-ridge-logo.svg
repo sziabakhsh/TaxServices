@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232 50" width="232" height="50" role="img" aria-label="Tax Ridge Financial Inc.">
+  <g transform="translate(0 4) scale(.52)">
+    <path d="M4 65 L36 17 L53 42 L66 25 L96 65 Z" fill="none" stroke="#C7A76A" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M26 32 L36 17 L46 32 M58 36 L66 25 L76 39" fill="none" stroke="#C7A76A" stroke-width="3"/>
+    <path d="M4 68 H96" stroke="#C7A76A" stroke-width="2"/>
+  </g>
+  <text x="64" y="26" font-family="Georgia, 'Times New Roman', serif" font-size="22" textLength="162" lengthAdjust="spacing" fill="#142B3A">TAX RIDGE</text>
+  <text x="64" y="42" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="9.5" textLength="150" lengthAdjust="spacing" fill="#8a744a">FINANCIAL INC.</text>
+</svg>

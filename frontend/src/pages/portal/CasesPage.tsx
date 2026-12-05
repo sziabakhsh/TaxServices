@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { CaseStatus } from '../../features/cases/case.types'
 import { useMyTaxCases } from '../../features/cases/useMyTaxCases'
 
-import '../../theme/classic/pages/portal/CasesPage.css'
+import '@theme/pages/portal/CasesPage.css'
 
 function getStatusLabel(status: CaseStatus) {
   switch (status) {

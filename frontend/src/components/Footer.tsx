@@ -1,7 +1,7 @@
 import { Mail, MapPin, Phone } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import '../theme/classic/components/Footer.css'
-import { brand } from '../theme/classic/brand'
+import '@theme/components/Footer.css'
+import { brand } from '@theme/brand'
 
 export default function Footer() {
   return (

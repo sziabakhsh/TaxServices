@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react'
 import Navbar from '../../components/Navbar'
 import Footer from '../../components/Footer'
 import PageHero from '../../components/PageHero'
-import '../../theme/classic/pages/public/FaqPage.css'
+import '@theme/pages/public/FaqPage.css'
 const faqs = [
     ['What types of clients do you work with?', 'We support individuals and businesses with accounting, tax, bookkeeping, and related financial service needs.'], 
     ['How do I get started?', 'The easiest first step is to contact us and tell us what you need help with. We can then discuss the service and information required.'], 

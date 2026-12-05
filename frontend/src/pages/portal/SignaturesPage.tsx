@@ -7,7 +7,7 @@ import {
 
 import { useMyDocumentSignatures } from '../../features/signatures/useMyDocumentSignatures'
 
-import '../../theme/classic/pages/portal/SignaturesPage.css'
+import '@theme/pages/portal/SignaturesPage.css'
 
 function getStatusLabel(status: SignatureStatus) {
   switch (status) {

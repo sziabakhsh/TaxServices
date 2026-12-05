@@ -1,0 +1,1 @@
+import{u as n}from"./useQuery-CBC9STIp.js";import{d as r}from"./index-CCI4Jcjw.js";async function t(e){return(await r.get(`/Clients/${e}`)).data}function o(e){return n({queryKey:["client",e],queryFn:()=>t(e),enabled:!!e})}export{o as u};

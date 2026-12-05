@@ -1,3 +1,24 @@
-.workflow-page {
-  padding: 5rem 0;
+.workflow-page { padding: 4.5rem 0; background: var(--color-surface-soft, #f6f8fb); }
+.workflow-page__header { max-width: 46rem; margin: 0 auto; text-align: center; }
+.workflow-page__header .section-eyebrow { justify-content: center; }
+.workflow-page__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin: 2.75rem 0 0; padding: 0; list-style: none; }
+.workflow-page__step { padding: 1.75rem; border: 1px solid var(--color-border); border-top: 3px solid var(--color-brand); border-radius: 1rem; background: #fff; }
+.workflow-page__number { display: block; margin-bottom: .75rem; color: var(--color-brand); font-family: inherit; font-size: 1.75rem; line-height: 1; }
+.workflow-page__step h3 { margin: 0; color: var(--color-navy); font-family: inherit; font-size: 1.3125rem; font-weight: 700; }
+.workflow-page__step p { margin: .625rem 0 0; color: var(--color-muted); font-size: .9375rem; line-height: 1.65; }
+
+.workflow-page__band { padding: 4rem 0; background: var(--color-navy); color: #fff; }
+.workflow-page__band-inner { display: grid; grid-template-columns: 1.4fr .8fr; gap: 2.75rem; align-items: center; }
+.workflow-page__band h2 { margin: 0; color: #fff; font-family: inherit; font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 700; line-height: 1.2; }
+.workflow-page__band p { margin: .875rem 0 0; color: #d8e0e3; line-height: 1.7; }
+.workflow-page__band-button { justify-self: start; }
+
+
+@media (max-width: 900px) {
+  .workflow-page__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .workflow-page__band-inner { grid-template-columns: 1fr; gap: 1.75rem; }
+}
+@media (max-width: 639px) {
+  .workflow-page { padding: 3rem 0; }
+  .workflow-page__steps { grid-template-columns: 1fr; }
 }

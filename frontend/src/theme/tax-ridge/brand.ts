@@ -1,5 +1,5 @@
 // Brand assets for this theme. To switch themes, change the import path
-// ('../theme/tax-ridge/brand' -> '../theme/classic/brand') next to the matching CSS imports.
+// ('@theme/brand' -> '@theme/brand') next to the matching CSS imports.
 export const brand = {
   name: 'Tax Ridge Financial Inc.',
   /** Logo for light backgrounds. */

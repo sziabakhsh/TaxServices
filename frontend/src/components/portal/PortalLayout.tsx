@@ -2,7 +2,7 @@ import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import PortalSidebar from './PortalSidebar'
-import '../../theme/classic/components/portal/PortalLayout.css'
+import '@theme/components/portal/PortalLayout.css'
 
 export default function PortalLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)

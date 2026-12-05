@@ -82,3 +82,30 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* "Who we are" (customer format) */
+.about-page__who { padding: 5rem 0; background: var(--color-background-soft, #fff); }
+.about-page__who-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+.about-page__photo {
+  min-height: 380px;
+  border-radius: 1.75rem;
+  background-color: #142b3a;
+  background-image: linear-gradient(140deg, rgba(20, 43, 58, .12), rgba(20, 43, 58, .05)), url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1100&q=80');
+  background-position: center;
+  background-size: cover;
+}
+@media (max-width: 900px) {
+  .about-page__who { padding: 3.5rem 0; }
+  .about-page__who-layout { grid-template-columns: 1fr; gap: 2rem; }
+  .about-page__photo { min-height: 270px; }
+}
+
+/* "Our commitments" band (customer format) */
+.about-page__commitments { padding: 4.5rem 0; background: var(--color-navy); color: #fff; }
+.about-page__commitments .section-eyebrow { color: var(--color-accent-soft, #dfc994); }
+.about-page__commitments .section-title { color: #fff; }
+.about-page__commitment-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-top: 2.25rem; }
+.about-page__commitment { padding: 1.75rem; border: 1px solid rgba(255, 255, 255, .16); border-radius: 1rem; background: rgba(255, 255, 255, .06); }
+.about-page__commitment h3 { margin: 0; color: #fff; font-size: 1.3125rem; }
+.about-page__commitment p { margin: .75rem 0 0; color: #d8e0e3; font-size: .9375rem; line-height: 1.65; }
+@media (max-width: 900px) { .about-page__commitment-grid { grid-template-columns: 1fr; } }

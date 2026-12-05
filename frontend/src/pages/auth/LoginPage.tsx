@@ -13,7 +13,7 @@ import { useAuth } from '../../features/auth/useAuth'
 import type { CurrentUser } from '../../features/auth/auth.types'
 
 import AuthLayout from './AuthLayout'
-import '../../theme/classic/pages/auth/AuthForms.css'
+import '@theme/pages/auth/AuthForms.css'
 
 export default function LoginPage() {
   const {

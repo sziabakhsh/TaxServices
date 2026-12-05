@@ -21,7 +21,7 @@ import {
 
 import type { Service } from '../../features/services/service.types'
 
-import '../../theme/classic/pages/staff/StaffServicesPage.css'
+import '@theme/pages/staff/StaffServicesPage.css'
 import ServiceForm, { type ServiceFormState } from './services/ServiceForm'
 import ServicesTable from './services/ServicesTable'
 

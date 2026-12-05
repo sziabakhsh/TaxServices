@@ -1,0 +1,1 @@
+import{u as e}from"./useQuery-CBC9STIp.js";import{g as o}from"./employee.api-DLSkBVEf.js";function t(){return e({queryKey:["employee-options"],queryFn:o,staleTime:3e4,refetchOnWindowFocus:!1})}export{t as u};

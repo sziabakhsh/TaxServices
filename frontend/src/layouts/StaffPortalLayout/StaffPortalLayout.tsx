@@ -22,8 +22,8 @@ import {
 
 
 import { useAuth } from '../../features/auth/useAuth'
-import '../../theme/classic/layouts/StaffPortalLayout/StaffPortalLayout.css'
-import { brand } from '../../theme/classic/brand'
+import '@theme/layouts/StaffPortalLayout/StaffPortalLayout.css'
+import { brand } from '@theme/brand'
 
 export default function StaffPortalLayout() {
   const { user, logout } = useAuth()

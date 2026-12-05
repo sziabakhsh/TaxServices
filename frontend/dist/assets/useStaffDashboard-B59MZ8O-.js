@@ -1,1 +1,0 @@
-import{u as a}from"./useQuery-Mkb-2FxX.js";import{e}from"./index-C9eYTlZe.js";async function s(){return(await e.get("/dashboard/staff")).data}async function t(){return(await e.get("/dashboard/client")).data}function u(){return a({queryKey:["staff-dashboard"],queryFn:s})}function d(){return a({queryKey:["client-dashboard"],queryFn:t})}export{d as a,u};

@@ -19,3 +19,36 @@ CHANGED:
   src/theme/tax-ridge/brand.ts, src/theme/classic/brand.ts  (added ogImage)
 Not changed: App.tsx, routes, menu, Navbar, Footer, package.json (no new dependency).
 Optional: VITE_SITE_URL=https://your-domain in .env.production for canonical / og:url.
+
+
+Patch: single theme switch (@theme alias)
+
+Extract over the project root: vite.config.ts and tsconfig.app.json go next to package.json,
+src merges into src.
+
+HOW TO SWITCH THEME (one place)
+  vite.config.ts  ->  const DEFAULT_THEME = 'tax-ridge'   (or 'classic')
+  or without editing: VITE_THEME=classic in .env / .env.production, or
+  VITE_THEME=classic npm run build.
+  Restart `npm run dev` after changing it.
+
+WHAT CHANGED
+  - Every import of theme/classic/... or theme/tax-ridge/... (CSS and brand) in src is now
+    '@theme/...' (55 files, only the import path changed).
+  - vite.config.ts: alias @theme -> src/theme/<active theme>.
+  - tsconfig.app.json: paths for @theme (type resolution only; classic and tax-ridge
+    brand.ts have the same shape).
+  - src/components/portal/PortalSidebar.tsx: removed a stray line "/theme/classic/" that
+    broke the file.
+
+
+Patch: hero content from the customer sample (Home, About, Contact)
+Extract over the project: src merges into src.
+Changed: src/pages/HomePage.tsx, src/pages/public/AboutPage.tsx, src/pages/public/ContactPage.tsx
+Note: based on the patch-theme-switch version (uses @theme/brand).
+
+
+Patch: Workflow and Contact page content per customer sample
+Extract over the project: src merges into src.
+Changed: Workflow.tsx, ContactPage.tsx, Workflow.css and ContactPage.css (tax-ridge and classic)
+Requires the patch-theme-switch version (@theme alias).
