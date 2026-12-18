@@ -20,13 +20,18 @@ import {
 } from '../../features/documents/useDocumentReview'
 import {
   DocumentCategory,
+  DocumentReviewStatus,
+  DocumentSource,
   type DocumentItem,
 } from '../../features/documents/documents.types'
+import { useCaseDocumentRequests } from '../../features/documentRequests/useDocumentRequests'
+import { DocumentRequestStatus } from '../../features/documentRequests/documentRequest.types'
 import { useClientBusinesses } from '../../features/businesses/useClientBusinesses'
 import { apiErrorMessage } from '../../services/http/apiError'
 
 import {
   CaseStatus,
+  caseStatusLabels,
   nextCaseStatuses,
 } from '../../features/cases/case.types'
 
@@ -36,6 +41,34 @@ import TaxCaseDocuments from './taxCaseDetails/TaxCaseDocuments'
 import TaxCaseChecklist from './taxCaseDetails/TaxCaseChecklist'
 
 import '@theme/pages/staff/StaffTaxCaseDetailsPage.css'
+
+type Tab = 'overview' | 'checklist' | 'documents'
+
+const seenKey = (caseId: string, tab: Tab) =>
+  `taxservices_case_seen:${caseId}:${tab}`
+
+function readSeen(caseId: string, tab: Tab): string | null {
+  try {
+    return localStorage.getItem(seenKey(caseId, tab))
+  } catch {
+    return null
+  }
+}
+
+function markSeen(caseId: string, tab: Tab) {
+  try {
+    localStorage.setItem(seenKey(caseId, tab), new Date().toISOString())
+  } catch {
+    // Private mode: the "new" marks just do not persist.
+  }
+}
+
+function latest(dates: (string | null | undefined)[]): string | null {
+  return dates.reduce<string | null>(
+    (max, date) => (date && (!max || date > max) ? date : max),
+    null
+  )
+}
 
 export default function StaffTaxCaseDetailsPage() {
   const { id } = useParams<{ id: string }>()
@@ -81,6 +114,13 @@ export default function StaffTaxCaseDetailsPage() {
   const { data: businesses } = useClientBusinesses(
     taxCase?.clientId
   )
+
+  const { data: documentRequests } =
+    useCaseDocumentRequests(id)
+
+  // One section at a time, so the work is never far down the page.
+  const [chosenTab, setChosenTab] = useState<Tab | null>(null)
+  const [isEditing, setIsEditing] = useState(false)
 
   const updateTaxCase = useUpdateTaxCase()
   const uploadDocument = useUploadClientDocument()
@@ -128,17 +168,22 @@ export default function StaffTaxCaseDetailsPage() {
       return
     }
 
-    updateTaxCase.mutate({
-      id,
-      request: {
-        serviceId,
-        employeeId: employeeId || null,
-        businessId: businessId || null,
-        taxYear,
-        status,
-        description: description.trim(),
+    updateTaxCase.mutate(
+      {
+        id,
+        request: {
+          serviceId,
+          employeeId: employeeId || null,
+          businessId: businessId || null,
+          taxYear,
+          status,
+          description: description.trim(),
+        },
       },
-    })
+      {
+        onSuccess: () => setIsEditing(false),
+      }
+    )
   }
 
   async function handleUploadDocument() {
@@ -228,6 +273,24 @@ export default function StaffTaxCaseDetailsPage() {
     })
   }
 
+  const hasFilesToReview =
+    documents?.some(
+      (document) =>
+        document.source === DocumentSource.Client &&
+        document.reviewStatus === DocumentReviewStatus.Pending
+    ) ?? false
+
+  // Files waiting for a review open first; otherwise the checklist.
+  const activeTab: Tab =
+    chosenTab ?? (hasFilesToReview ? 'documents' : 'checklist')
+
+  // What is on screen now counts as seen.
+  useEffect(() => {
+    if (id) {
+      markSeen(id, activeTab)
+    }
+  }, [id, activeTab, documents, documentRequests, taxCase])
+
   if (isLoading) {
     return (
       <section className="staff-tax-case-details">
@@ -296,6 +359,69 @@ export default function StaffTaxCaseDetailsPage() {
     taxCase.status === CaseStatus.Completed ||
     taxCase.status === CaseStatus.Cancelled
 
+  const toReviewCount =
+    documents?.filter(
+      (document) =>
+        document.source === DocumentSource.Client &&
+        document.reviewStatus === DocumentReviewStatus.Pending
+    ).length ?? 0
+
+  const stillNeededCount =
+    documentRequests?.filter(
+      (request) =>
+        request.status === DocumentRequestStatus.Open ||
+        request.status === DocumentRequestStatus.Submitted
+    ).length ?? 0
+
+  const tab = activeTab
+
+  // When something changed in a tab since this user last opened it,
+  // the tab shows a "new" mark.
+  const lastChange: Record<Tab, string | null> = {
+    checklist: latest(
+      documentRequests?.flatMap((request) => [
+        request.createdAt,
+        request.fulfilledAt,
+        ...request.documents.map((file) => file.uploadedAt),
+      ]) ?? []
+    ),
+    documents: latest(
+      documents?.flatMap((document) => [
+        document.uploadedAt,
+        document.reviewedAt,
+      ]) ?? []
+    ),
+    overview: null,
+  }
+
+  const hasNews = (key: Tab) => {
+    if (key === tab) return false
+    const seen = readSeen(taxCase.id, key)
+    const changed = lastChange[key]
+    return Boolean(seen && changed && changed > seen)
+  }
+
+  const tabs: {
+    key: Tab
+    label: string
+    count?: number
+    countTitle?: string
+  }[] = [
+    {
+      key: 'checklist',
+      label: 'Documents needed',
+      count: stillNeededCount,
+      countTitle: 'Requests still open',
+    },
+    {
+      key: 'documents',
+      label: 'Files & review',
+      count: toReviewCount,
+      countTitle: 'Files waiting for your review',
+    },
+    { key: 'overview', label: 'Case details' },
+  ]
+
   return (
     <section className="staff-tax-case-details">
       <div className="staff-tax-case-details__container">
@@ -310,7 +436,14 @@ export default function StaffTaxCaseDetailsPage() {
             </h1>
 
             <p className="staff-tax-case-details__subtitle">
-              Review and manage this client's tax case.
+              {taxCase.serviceName} · {taxCase.taxYear} ·{' '}
+              {taxCase.clientName}
+              {taxCase.businessName
+                ? ` (${taxCase.businessName})`
+                : ''}{' '}
+              <span className="staff-tax-case-details__status-pill">
+                {caseStatusLabels[taxCase.status]}
+              </span>
             </p>
           </div>
 
@@ -322,7 +455,61 @@ export default function StaffTaxCaseDetailsPage() {
           </Link>
         </div>
 
+        <div
+          className="staff-tax-case-details__tabs"
+          role="tablist"
+        >
+          {tabs.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              role="tab"
+              aria-selected={tab === item.key}
+              className={
+                tab === item.key
+                  ? 'staff-tax-case-details__tab staff-tax-case-details__tab--active'
+                  : 'staff-tax-case-details__tab'
+              }
+              onClick={() => setChosenTab(item.key)}
+            >
+              {item.label}
+              {item.count ? (
+                <span
+                  className="staff-tax-case-details__tab-count"
+                  title={item.countTitle}
+                >
+                  {item.count}
+                </span>
+              ) : null}
+              {hasNews(item.key) && (
+                <span
+                  className="staff-tax-case-details__tab-new"
+                  title="Changed since you last looked"
+                >
+                  New
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+
+        {tab === 'overview' && !isEditing && (
+          <div className="staff-tax-case-details__overview-actions">
+            <button
+              type="button"
+              className="staff-tax-case-details__save-button"
+              onClick={() => {
+                updateTaxCase.reset()
+                setIsEditing(true)
+              }}
+            >
+              Edit case
+            </button>
+          </div>
+        )}
+
         {/* Case Information */}
+        {tab === 'overview' && !isEditing && (
         <TaxCaseInformation
           taxCase={taxCase}
           client={client}
@@ -333,9 +520,10 @@ export default function StaffTaxCaseDetailsPage() {
           areEmployeesError={areEmployeesError}
           areServicesError={areServicesError}
         />
+        )}
 
         {/* Edit Tax Case */}
-
+        {tab === 'overview' && isEditing && (
         <TaxCaseEditForm
           serviceId={serviceId}
           setServiceId={setServiceId}
@@ -366,15 +554,20 @@ export default function StaffTaxCaseDetailsPage() {
             'Failed to update tax case.'
           )}
           onSave={handleSaveChanges}
+          onCancel={() => setIsEditing(false)}
         />
+        )}
 
         {/* Documents needed from the client */}
+        {tab === 'checklist' && (
         <TaxCaseChecklist
           taxCaseId={taxCase.id}
           isClosed={isClosed}
         />
+        )}
 
         {/* Documents */}
+        {tab === 'documents' && (
         <TaxCaseDocuments
           documents={documents}
           areDocumentsLoading={areDocumentsLoading}
@@ -415,6 +608,7 @@ export default function StaffTaxCaseDetailsPage() {
           onReview={handleReview}
           onToggleVisibility={handleToggleVisibility}
         />
+        )}
       </div>
     </section>
   )

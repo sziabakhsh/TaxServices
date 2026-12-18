@@ -16,6 +16,17 @@ function formatFileSize(fileSize: number) {
   return `${(fileSize / (1024 * 1024)).toFixed(1)} MB`
 }
 
+/** Files from the client that wait for a review come first. */
+function sortForReview(documents: DocumentItem[]) {
+  const waits = (document: DocumentItem) =>
+    document.source === DocumentSource.Client &&
+    document.reviewStatus === DocumentReviewStatus.Pending
+
+  return [...documents].sort(
+    (a, b) => Number(waits(b)) - Number(waits(a))
+  )
+}
+
 function formatUploadDate(uploadedAt: string) {
   return new Date(uploadedAt).toLocaleDateString()
 }
@@ -211,27 +222,33 @@ export default function TaxCaseDocuments({
                 <table className="staff-tax-case-details__documents-table">
                   <thead>
                     <tr>
-                      <th>File Name</th>
+                      <th>File</th>
                       <th>Category</th>
                       <th>From</th>
                       <th>Review</th>
-                      <th>File Size</th>
-                      <th>Uploaded</th>
                       <th>Actions</th>
                     </tr>
                   </thead>
 
                   <tbody>
-                    {documents.map((document) => {
+                    {sortForReview(documents).map((document) => {
                       const fromClient = document.source === DocumentSource.Client
 
                       return (
                       <tr key={document.id}>
                         <td>
-                          {document.fileName}
+                          <strong className="staff-tax-case-details__file-name">
+                            {document.fileName}
+                          </strong>
                           {document.documentRequestTitle && (
-                            <div>For: {document.documentRequestTitle}</div>
+                            <div className="staff-tax-case-details__file-meta">
+                              For: {document.documentRequestTitle}
+                            </div>
                           )}
+                          <div className="staff-tax-case-details__file-meta">
+                            {formatFileSize(document.fileSize)} ·{' '}
+                            {formatUploadDate(document.uploadedAt)}
+                          </div>
                         </td>
 
                         <td>
@@ -265,18 +282,6 @@ export default function TaxCaseDocuments({
                             </>
                           ) : (
                             '—'
-                          )}
-                        </td>
-
-                        <td>
-                          {formatFileSize(
-                            document.fileSize
-                          )}
-                        </td>
-
-                        <td>
-                          {formatUploadDate(
-                            document.uploadedAt
                           )}
                         </td>
 

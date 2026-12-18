@@ -34,6 +34,7 @@ type TaxCaseEditFormProps = {
   isError: boolean
   errorMessage: string
   onSave: () => void
+  onCancel?: () => void
 }
 
 export default function TaxCaseEditForm({
@@ -43,7 +44,7 @@ export default function TaxCaseEditForm({
   description, setDescription, availableServices,
   activeEmployees, areServicesLoading, areServicesError,
   areEmployeesLoading, areEmployeesError,
-  isSaving, hasChanges, isSuccess, isError, errorMessage, onSave,
+  isSaving, hasChanges, isSuccess, isError, errorMessage, onSave, onCancel,
 }: TaxCaseEditFormProps) {
   return (
         <div className="staff-tax-case-details__card">
@@ -238,6 +239,17 @@ export default function TaxCaseEditForm({
           </div>
 
           <div className="staff-tax-case-details__actions">
+            {onCancel && (
+              <button
+                type="button"
+                className="staff-tax-case-details__cancel-button"
+                onClick={onCancel}
+                disabled={isSaving}
+              >
+                Cancel
+              </button>
+            )}
+
             <button
               type="button"
               className="staff-tax-case-details__save-button"
