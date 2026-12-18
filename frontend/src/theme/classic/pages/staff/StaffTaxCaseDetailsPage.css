@@ -608,3 +608,36 @@
 .staff-tax-case-details__reject .staff-tax-case-details__input {
   flex: 1 1 220px;
 }
+
+/* Files table: keep the actions inside the card */
+
+.staff-tax-case-details__documents-table td {
+  vertical-align: middle;
+}
+
+.staff-tax-case-details__document-actions {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  min-width: 180px;
+}
+
+.staff-tax-case-details__document-actions button {
+  white-space: nowrap;
+}
+
+.staff-tax-case-details__badge--cancelled {
+  background: #f1f3f6;
+  color: #687386;
+}
+
+.staff-tax-case-details__file-input::file-selector-button {
+  margin-right: 12px;
+  padding: 6px 12px;
+  border: 1px solid #d4dae3;
+  border-radius: 6px;
+  background: #f7f8fa;
+  color: var(--color-navy, #142B3A);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

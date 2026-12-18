@@ -305,3 +305,12 @@
   color: #687386;
   font-size: 0.8rem;
 }
+
+.staff-documents__state {
+  padding: 32px;
+  text-align: center;
+  color: #667085;
+  border: 1px solid #e4e7ec;
+  border-radius: 10px;
+  background: #fff;
+}

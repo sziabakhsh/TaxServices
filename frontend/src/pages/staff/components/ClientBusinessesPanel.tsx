@@ -127,7 +127,7 @@ export default function ClientBusinessesPanel({
                     {business.isActive ? (
                       <button
                         type="button"
-                        className="staff-client-cases__view-link"
+                        className="staff-client-cases__end-link"
                         onClick={() =>
                           handleEnd(business.businessId, business.legalName)
                         }
@@ -146,7 +146,10 @@ export default function ClientBusinessesPanel({
         </div>
       )}
 
-      <form className="staff-client-cases__create-form" onSubmit={handleAdd}>
+      <form
+        className="staff-client-cases__create-form staff-client-cases__business-form"
+        onSubmit={handleAdd}
+      >
         <div className="staff-client-cases__field">
           <label htmlFor="business-legal-name">Legal name</label>
           <input

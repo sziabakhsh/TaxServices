@@ -557,3 +557,17 @@
   color: #b42318;
   font-size: 0.85rem;
 }
+
+/* File picker button */
+
+.documents-page__file-input::file-selector-button {
+  margin-right: 12px;
+  padding: 7px 14px;
+  border: 1px solid #d4dae3;
+  border-radius: 6px;
+  background: #f7f8fa;
+  color: var(--color-navy, #142B3A);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

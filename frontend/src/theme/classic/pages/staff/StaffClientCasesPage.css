@@ -366,3 +366,32 @@
     padding-top: 4px;
   }
 }
+
+/* Businesses panel */
+
+.staff-client-cases__end-link {
+  padding: 6px 12px;
+  border: 1px solid #e3b4b4;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #b42318;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.staff-client-cases__end-link:hover {
+  background: #fef3f2;
+}
+
+.staff-client-cases__end-link:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.staff-client-cases__business-form {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px dashed #dde3ea;
+}
