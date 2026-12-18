@@ -27,6 +27,9 @@ public class DocumentSignatureService : IDocumentSignatureService
         var document = await _context.Documents.AsNoTracking().FirstOrDefaultAsync(x => x.Id == documentId && x.TenantId == tenantId, cancellationToken)
             ?? throw new KeyNotFoundException("Document not found.");
 
+        if (!document.IsVisibleToClient)
+            throw new InvalidOperationException("Make the document visible to the client before asking for a signature.");
+
         var hasActiveRequest = await _context.DocumentSignatures.AsNoTracking().AnyAsync(x => x.TenantId == tenantId && x.DocumentId == documentId && x.Status == SignatureStatus.Pending, cancellationToken);
         if (hasActiveRequest) throw new InvalidOperationException("This document already has a pending signature request.");
 

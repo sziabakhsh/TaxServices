@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using TaxServices.Domain.Documents;
 
 namespace TaxServices.Application.DTOs.Documents
 {
@@ -17,5 +18,9 @@ namespace TaxServices.Application.DTOs.Documents
         public Guid? TaxCaseId { get; set; }
 
         public int? TaxYear { get; set; }
+
+        public DocumentCategory? Category { get; set; }
+
+        public DocumentSource? Source { get; set; }
     }
 }

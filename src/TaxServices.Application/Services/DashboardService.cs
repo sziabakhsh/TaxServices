@@ -138,7 +138,8 @@ namespace TaxServices.Application.Services
                 .CountAsync(
                     d =>
                         d.ClientId == clientId.Value &&
-                        d.TenantId == tenantId,
+                        d.TenantId == tenantId &&
+                        d.IsVisibleToClient,
                     cancellationToken);
 
             var recentTaxCases = await _context.TaxCases

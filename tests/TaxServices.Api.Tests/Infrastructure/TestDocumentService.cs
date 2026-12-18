@@ -81,4 +81,35 @@ public class TestDocumentService : IDocumentService
     {
         throw new NotSupportedException();
     }
+
+    public Task<IEnumerable<DocumentResponse>> GetVisibleToClientAsync(
+        Guid clientId,
+        CancellationToken cancellationToken = default)
+    {
+        throw new NotSupportedException();
+    }
+
+    public Task<DocumentResponse?> GetVisibleToClientByIdAsync(
+        Guid clientId,
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        throw new NotSupportedException();
+    }
+
+    public Task<DocumentResponse> UpdateVisibilityAsync(
+        Guid id,
+        bool isVisibleToClient,
+        CancellationToken cancellationToken = default)
+    {
+        throw new NotSupportedException();
+    }
+
+    public Task<DocumentResponse> UpdateDetailsAsync(
+        Guid id,
+        UpdateDocumentDetailsRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        throw new NotSupportedException();
+    }
 }

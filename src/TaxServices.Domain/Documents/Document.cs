@@ -33,6 +33,32 @@ namespace TaxServices.Domain.Documents
 
         public int EncryptionVersion { get; set; } = 1;
 
+        public DocumentCategory Category { get; set; } = DocumentCategory.Other;
+
+        /// <summary>
+        /// The tax year the document belongs to. When the document is in a
+        /// tax case it is always the year of that case.
+        /// </summary>
+        public int? TaxYear { get; set; }
+
+        public DocumentSource Source { get; set; } = DocumentSource.Client;
+
+        [MaxLength(450)]
+        public string? UploadedByUserId { get; set; }
+
+        /// <summary>
+        /// False for internal staff files (working papers, drafts) that the
+        /// client must not see.
+        /// </summary>
+        public bool IsVisibleToClient { get; set; } = true;
+
+        public DocumentReviewStatus ReviewStatus { get; set; } = DocumentReviewStatus.Pending;
+
+        [MaxLength(1000)]
+        public string? ReviewNote { get; set; }
+
+        public DateTime? ReviewedAt { get; set; }
+
         [ForeignKey(nameof(ClientId))]
         public Client Client { get; set; } = null!;
     }

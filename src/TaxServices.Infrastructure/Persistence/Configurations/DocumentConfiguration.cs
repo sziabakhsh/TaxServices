@@ -28,6 +28,26 @@ namespace TaxServices.Infrastructure.Persistence.Configurations
                 d.TenantId,
                 d.ClientId
             });
+
+            builder.HasIndex(d => new
+            {
+                d.TenantId,
+                d.ClientId,
+                d.TaxYear
+            });
+
+            builder.Property(d => d.Category)
+                .HasConversion<int>();
+
+            builder.Property(d => d.Source)
+                .HasConversion<int>();
+
+            builder.Property(d => d.ReviewStatus)
+                .HasConversion<int>()
+                .HasDefaultValue(DocumentReviewStatus.Pending);
+
+            builder.Property(d => d.IsVisibleToClient)
+                .HasDefaultValue(true);
         }
     }
 }

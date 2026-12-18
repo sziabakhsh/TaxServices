@@ -1,4 +1,5 @@
 ﻿using TaxServices.Domain.Cases;
+using TaxServices.Domain.Documents;
 
 namespace TaxServices.Application.DTOs.Documents
 {
@@ -25,5 +26,17 @@ namespace TaxServices.Application.DTOs.Documents
         public int? TaxYear { get; set; }
 
         public CaseStatus? CaseStatus { get; set; }
+
+        public DocumentCategory Category { get; set; }
+
+        public DocumentSource Source { get; set; }
+
+        public bool IsVisibleToClient { get; set; }
+
+        public DocumentReviewStatus ReviewStatus { get; set; }
+
+        public string? ReviewNote { get; set; }
+
+        public DateTime? ReviewedAt { get; set; }
     }
 }

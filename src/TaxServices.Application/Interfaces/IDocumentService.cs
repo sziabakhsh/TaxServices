@@ -22,5 +22,9 @@ namespace TaxServices.Application.Interfaces
         Task<PagedResult<DocumentResponse>> GetAllAsync(DocumentQueryParameters parameters, CancellationToken cancellationToken = default);
 
         Task AssignToCaseAsync(Guid documentId, Guid? taxCaseId, CancellationToken cancellationToken = default);
+        Task<IEnumerable<DocumentResponse>> GetVisibleToClientAsync(Guid clientId, CancellationToken cancellationToken = default);
+        Task<DocumentResponse?> GetVisibleToClientByIdAsync(Guid clientId, Guid id, CancellationToken cancellationToken = default);
+        Task<DocumentResponse> UpdateVisibilityAsync(Guid id, bool isVisibleToClient, CancellationToken cancellationToken = default);
+        Task<DocumentResponse> UpdateDetailsAsync(Guid id, UpdateDocumentDetailsRequest request, CancellationToken cancellationToken = default);
     }
 }

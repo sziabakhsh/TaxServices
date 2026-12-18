@@ -415,6 +415,9 @@ namespace TaxServices.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int>("Category")
+                        .HasColumnType("int");
+
                     b.Property<Guid>("ClientId")
                         .HasColumnType("uniqueidentifier");
 
@@ -429,10 +432,30 @@ namespace TaxServices.Infrastructure.Migrations
                     b.Property<long>("FileSize")
                         .HasColumnType("bigint");
 
+                    b.Property<bool>("IsVisibleToClient")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
                     b.Property<string>("OriginalFileName")
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("ReviewNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("ReviewStatus")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Source")
+                        .HasColumnType("int");
 
                     b.Property<string>("StoragePath")
                         .IsRequired()
@@ -447,11 +470,18 @@ namespace TaxServices.Infrastructure.Migrations
                     b.Property<Guid?>("TaxCaseId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int?>("TaxYear")
+                        .HasColumnType("int");
+
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("UploadedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("UploadedByUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
 
@@ -460,6 +490,8 @@ namespace TaxServices.Infrastructure.Migrations
                     b.HasIndex("TaxCaseId");
 
                     b.HasIndex("TenantId", "ClientId");
+
+                    b.HasIndex("TenantId", "ClientId", "TaxYear");
 
                     b.ToTable("Documents");
                 });

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using TaxServices.Application.Common.Pagination;
 using TaxServices.Application.DTOs.Documents;
 using TaxServices.Application.Interfaces;
+using TaxServices.Domain.Documents;
 
 namespace TaxServices.Api.Controllers
 {
@@ -23,7 +24,14 @@ namespace TaxServices.Api.Controllers
         [Authorize(Roles = "Admin,Employee")]
         [Consumes("multipart/form-data")]
         [HttpPost("upload")]
-        public async Task<ActionResult<DocumentResponse>> Upload(Guid clientId, Guid? taxCaseId, IFormFile file, CancellationToken cancellationToken)
+        public async Task<ActionResult<DocumentResponse>> Upload(
+            Guid clientId,
+            Guid? taxCaseId,
+            IFormFile file,
+            CancellationToken cancellationToken,
+            DocumentCategory category = DocumentCategory.Other,
+            int? taxYear = null,
+            bool isVisibleToClient = true)
         {
             await using var stream = file.OpenReadStream();
 
@@ -34,7 +42,12 @@ namespace TaxServices.Api.Controllers
                 FileName = file.FileName,
                 ContentType = file.ContentType,
                 FileSize = file.Length,
-                Content = stream
+                Content = stream,
+                Category = category,
+                TaxYear = taxYear,
+                Source = DocumentSource.Staff,
+                UploadedByUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value,
+                IsVisibleToClient = isVisibleToClient
             };
 
             var document = await _documentService.UploadAsync(request, cancellationToken);
@@ -112,7 +125,12 @@ namespace TaxServices.Api.Controllers
         [Authorize(Roles = "Client")]
         [Consumes("multipart/form-data")]
         [HttpPost("mine/upload")]
-        public async Task<ActionResult<DocumentResponse>> UploadMine(Guid? taxCaseId, IFormFile file, CancellationToken cancellationToken)
+        public async Task<ActionResult<DocumentResponse>> UploadMine(
+            Guid? taxCaseId,
+            IFormFile file,
+            CancellationToken cancellationToken,
+            DocumentCategory category = DocumentCategory.Other,
+            int? taxYear = null)
         {
             var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
 
@@ -133,7 +151,12 @@ namespace TaxServices.Api.Controllers
                 FileName = file.FileName,
                 ContentType = file.ContentType,
                 FileSize = file.Length,
-                Content = stream
+                Content = stream,
+                Category = category,
+                TaxYear = taxYear,
+                Source = DocumentSource.Client,
+                UploadedByUserId = userId,
+                IsVisibleToClient = true
             };
 
             var document = await _documentService.UploadAsync(
@@ -163,7 +186,7 @@ namespace TaxServices.Api.Controllers
             if (client == null)
                 return NotFound("Client profile was not found.");
 
-            var documents = await _documentService.GetByClientAsync(
+            var documents = await _documentService.GetVisibleToClientAsync(
                 client.Id,
                 cancellationToken);
 
@@ -187,15 +210,13 @@ namespace TaxServices.Api.Controllers
             if (client == null)
                 return NotFound("Client profile was not found.");
 
-            var document = await _documentService.GetByIdAsync(
+            var document = await _documentService.GetVisibleToClientByIdAsync(
+                client.Id,
                 id,
                 cancellationToken);
 
-            if (document == null ||
-                document.ClientId != client.Id)
-            {
+            if (document == null)
                 return NotFound();
-            }
 
             var stream = await _documentService.DownloadAsync(
                 id,
@@ -228,6 +249,24 @@ namespace TaxServices.Api.Controllers
             await _documentService.AssignToCaseAsync(id, request.TaxCaseId, cancellationToken);
 
             return NoContent();
+        }
+
+        [HttpPut("{id:guid}/visibility")]
+        [Authorize(Roles = "Admin,Employee")]
+        public async Task<ActionResult<DocumentResponse>> UpdateVisibility(Guid id, [FromBody] UpdateDocumentVisibilityRequest request, CancellationToken cancellationToken)
+        {
+            var document = await _documentService.UpdateVisibilityAsync(id, request.IsVisibleToClient, cancellationToken);
+
+            return Ok(document);
+        }
+
+        [HttpPut("{id:guid}/details")]
+        [Authorize(Roles = "Admin,Employee")]
+        public async Task<ActionResult<DocumentResponse>> UpdateDetails(Guid id, [FromBody] UpdateDocumentDetailsRequest request, CancellationToken cancellationToken)
+        {
+            var document = await _documentService.UpdateDetailsAsync(id, request, cancellationToken);
+
+            return Ok(document);
         }
     }
 }

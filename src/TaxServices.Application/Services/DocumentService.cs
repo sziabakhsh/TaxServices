@@ -3,6 +3,7 @@ using TaxServices.Application.Common.Pagination;
 using TaxServices.Application.DTOs.Documents;
 using TaxServices.Application.Exceptions;
 using TaxServices.Application.Interfaces;
+using TaxServices.Domain.Cases;
 using TaxServices.Domain.Documents;
 
 namespace TaxServices.Application.Services
@@ -43,20 +44,37 @@ namespace TaxServices.Application.Services
             if (!clientExists)
                 throw new ArgumentException("Client does not exist.");
 
+            var isClientUpload = request.Source == DocumentSource.Client;
+            var taxYear = request.TaxYear;
+
             if (request.TaxCaseId.HasValue)
             {
-                var taxCaseExists = await _context.TaxCases
+                var taxCase = await _context.TaxCases
                     .AsNoTracking()
-                    .AnyAsync(
-                        tc => tc.Id == request.TaxCaseId.Value &&
-                              tc.ClientId == request.ClientId &&
-                              tc.TenantId == _tenantContext.TenantId,
-                        cancellationToken);
+                    .Where(tc => tc.Id == request.TaxCaseId.Value &&
+                                 tc.ClientId == request.ClientId &&
+                                 tc.TenantId == _tenantContext.TenantId)
+                    .Select(tc => new { tc.TaxYear, tc.Status })
+                    .FirstOrDefaultAsync(cancellationToken);
 
-                if (!taxCaseExists)
+                if (taxCase == null)
                     throw new ArgumentException(
                         "Tax case does not exist or does not belong to this client.");
+
+                if (isClientUpload
+                        ? !TaxCaseRules.AcceptsClientDocuments(taxCase.Status)
+                        : !TaxCaseRules.AcceptsStaffDocuments(taxCase.Status))
+                {
+                    throw new InvalidOperationException(
+                        "This tax case is not accepting documents.");
+                }
+
+                // A document in a case always belongs to the year of the case.
+                taxYear = taxCase.TaxYear;
             }
+
+            if (taxYear.HasValue && (taxYear < 2000 || taxYear > 2100))
+                throw new ArgumentException("Tax year must be between 2000 and 2100.");
 
             var extension = Path.GetExtension(request.FileName);
 
@@ -83,7 +101,18 @@ namespace TaxServices.Application.Services
                 StoragePath = storagePath,
                 ContentType = request.ContentType,
                 FileSize = request.FileSize,
-                UploadedAt = DateTime.UtcNow
+                UploadedAt = DateTime.UtcNow,
+                Category = request.Category,
+                TaxYear = taxYear,
+                Source = request.Source,
+                UploadedByUserId = request.UploadedByUserId,
+                // What a client uploads is always theirs to see.
+                IsVisibleToClient = isClientUpload || request.IsVisibleToClient,
+                // Staff files need no review; client files wait for one.
+                ReviewStatus = isClientUpload
+                    ? DocumentReviewStatus.Pending
+                    : DocumentReviewStatus.Accepted,
+                ReviewedAt = isClientUpload ? null : DateTime.UtcNow
             };
 
             _context.Documents.Add(document);
@@ -235,6 +264,18 @@ namespace TaxServices.Application.Services
                     d.TaxYear == parameters.TaxYear.Value);
             }
 
+            if (parameters.Category.HasValue)
+            {
+                query = query.Where(d =>
+                    d.Category == parameters.Category.Value);
+            }
+
+            if (parameters.Source.HasValue)
+            {
+                query = query.Where(d =>
+                    d.Source == parameters.Source.Value);
+            }
+
             var totalCount =
                 await query.CountAsync(cancellationToken);
 
@@ -282,6 +323,7 @@ namespace TaxServices.Application.Services
             // null means remove the document from its current case
             if (taxCaseId is null)
             {
+                // The document keeps the year it had in the case.
                 document.TaxCaseId = null;
 
                 await _context.SaveChangesAsync(cancellationToken);
@@ -306,9 +348,91 @@ namespace TaxServices.Application.Services
                     "The document and tax case must belong to the same client.");
             }
 
+            if (!TaxCaseRules.AcceptsStaffDocuments(taxCase.Status))
+            {
+                throw new InvalidOperationException(
+                    "A document cannot be moved into a cancelled tax case.");
+            }
+
             document.TaxCaseId = taxCase.Id;
+            document.TaxYear = taxCase.TaxYear;
 
             await _context.SaveChangesAsync(cancellationToken);
+        }
+
+        public async Task<IEnumerable<DocumentResponse>> GetVisibleToClientAsync(Guid clientId, CancellationToken cancellationToken = default)
+        {
+            return await GetDocumentResponseQuery()
+                .Where(d => d.ClientId == clientId && d.IsVisibleToClient)
+                .OrderByDescending(d => d.UploadedAt)
+                .ToListAsync(cancellationToken);
+        }
+
+        public async Task<DocumentResponse?> GetVisibleToClientByIdAsync(Guid clientId, Guid id, CancellationToken cancellationToken = default)
+        {
+            return await GetDocumentResponseQuery()
+                .FirstOrDefaultAsync(
+                    d => d.Id == id &&
+                         d.ClientId == clientId &&
+                         d.IsVisibleToClient,
+                    cancellationToken);
+        }
+
+        public async Task<DocumentResponse> UpdateVisibilityAsync(Guid id, bool isVisibleToClient, CancellationToken cancellationToken = default)
+        {
+            var tenantId = _tenantContext.TenantId;
+
+            var document = await _context.Documents
+                .FirstOrDefaultAsync(
+                    d => d.Id == id && d.TenantId == tenantId,
+                    cancellationToken)
+                ?? throw new KeyNotFoundException("Document not found.");
+
+            if (!isVisibleToClient)
+            {
+                if (document.Source == DocumentSource.Client)
+                    throw new InvalidOperationException(
+                        "A document the client uploaded cannot be hidden from the client.");
+
+                var hasSignatureHistory = await _context.DocumentSignatures
+                    .AsNoTracking()
+                    .AnyAsync(
+                        s => s.DocumentId == id && s.TenantId == tenantId,
+                        cancellationToken);
+
+                if (hasSignatureHistory)
+                    throw new InvalidOperationException(
+                        "A document sent for signature cannot be hidden from the client.");
+            }
+
+            document.IsVisibleToClient = isVisibleToClient;
+
+            await _context.SaveChangesAsync(cancellationToken);
+
+            return await GetDocumentResponseQuery()
+                .FirstAsync(d => d.Id == id, cancellationToken);
+        }
+
+        public async Task<DocumentResponse> UpdateDetailsAsync(Guid id, UpdateDocumentDetailsRequest request, CancellationToken cancellationToken = default)
+        {
+            var tenantId = _tenantContext.TenantId;
+
+            var document = await _context.Documents
+                .FirstOrDefaultAsync(
+                    d => d.Id == id && d.TenantId == tenantId,
+                    cancellationToken)
+                ?? throw new KeyNotFoundException("Document not found.");
+
+            document.Category = request.Category;
+
+            // A document in a case keeps the year of the case.
+            if (document.TaxCaseId == null)
+                document.TaxYear = request.TaxYear;
+
+            await _context.SaveChangesAsync(cancellationToken);
+
+            return await GetDocumentResponseQuery()
+                .FirstAsync(d => d.Id == id, cancellationToken);
         }
 
         private static DocumentResponse MapToResponse(Document document)
@@ -321,7 +445,14 @@ namespace TaxServices.Application.Services
                 FileName = document.OriginalFileName,
                 ContentType = document.ContentType,
                 FileSize = document.FileSize,
-                UploadedAt = document.UploadedAt
+                UploadedAt = document.UploadedAt,
+                TaxYear = document.TaxYear,
+                Category = document.Category,
+                Source = document.Source,
+                IsVisibleToClient = document.IsVisibleToClient,
+                ReviewStatus = document.ReviewStatus,
+                ReviewNote = document.ReviewNote,
+                ReviewedAt = document.ReviewedAt
             };
         }
 
@@ -381,9 +512,13 @@ namespace TaxServices.Application.Services
                     FileSize = d.FileSize,
                     UploadedAt = d.UploadedAt,
 
-                    TaxYear = tc != null
-                        ? tc.TaxYear
-                        : null,
+                    TaxYear = d.TaxYear,
+                    Category = d.Category,
+                    Source = d.Source,
+                    IsVisibleToClient = d.IsVisibleToClient,
+                    ReviewStatus = d.ReviewStatus,
+                    ReviewNote = d.ReviewNote,
+                    ReviewedAt = d.ReviewedAt,
 
                     CaseStatus = tc != null
                         ? tc.Status
