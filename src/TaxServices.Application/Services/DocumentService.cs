@@ -46,6 +46,39 @@ namespace TaxServices.Application.Services
 
             var isClientUpload = request.Source == DocumentSource.Client;
             var taxYear = request.TaxYear;
+            var category = request.Category;
+            DocumentRequest? documentRequest = null;
+
+            if (request.DocumentRequestId.HasValue)
+            {
+                documentRequest = await _context.DocumentRequests
+                    .FirstOrDefaultAsync(
+                        r => r.Id == request.DocumentRequestId.Value &&
+                             r.ClientId == request.ClientId &&
+                             r.TenantId == _tenantContext.TenantId,
+                        cancellationToken)
+                    ?? throw new ArgumentException(
+                        "Document request does not exist or does not belong to this client.");
+
+                if (request.TaxCaseId.HasValue &&
+                    request.TaxCaseId != documentRequest.TaxCaseId)
+                {
+                    throw new ArgumentException(
+                        "The document request belongs to another tax case.");
+                }
+
+                if (documentRequest.Status is DocumentRequestStatus.Cancelled
+                    or DocumentRequestStatus.Fulfilled)
+                {
+                    throw new InvalidOperationException(
+                        "This document request is no longer waiting for a file.");
+                }
+
+                request.TaxCaseId = documentRequest.TaxCaseId;
+
+                if (category == DocumentCategory.Other)
+                    category = documentRequest.Category;
+            }
 
             if (request.TaxCaseId.HasValue)
             {
@@ -102,7 +135,8 @@ namespace TaxServices.Application.Services
                 ContentType = request.ContentType,
                 FileSize = request.FileSize,
                 UploadedAt = DateTime.UtcNow,
-                Category = request.Category,
+                Category = category,
+                DocumentRequestId = documentRequest?.Id,
                 TaxYear = taxYear,
                 Source = request.Source,
                 UploadedByUserId = request.UploadedByUserId,
@@ -118,6 +152,15 @@ namespace TaxServices.Application.Services
             _context.Documents.Add(document);
 
             await _context.SaveChangesAsync(cancellationToken);
+
+            if (documentRequest != null && document.TaxCaseId.HasValue)
+            {
+                await CaseProgress.RefreshRequestAsync(_context, documentRequest, cancellationToken);
+                await _context.SaveChangesAsync(cancellationToken);
+
+                await CaseProgress.RefreshCaseAsync(_context, document.TaxCaseId.Value, document.TenantId, cancellationToken);
+                await _context.SaveChangesAsync(cancellationToken);
+            }
 
             var response = await GetDocumentResponseQuery()
                 .FirstAsync(
@@ -320,13 +363,17 @@ namespace TaxServices.Application.Services
                 throw new InvalidOperationException(
                     "A document with signature history cannot be moved to another tax case.");
 
+            var previousRequestId = document.DocumentRequestId;
+
             // null means remove the document from its current case
             if (taxCaseId is null)
             {
                 // The document keeps the year it had in the case.
                 document.TaxCaseId = null;
+                document.DocumentRequestId = null;
 
                 await _context.SaveChangesAsync(cancellationToken);
+                await RefreshDetachedRequestAsync(previousRequestId, document.DocumentRequestId, cancellationToken);
                 return;
             }
 
@@ -354,9 +401,34 @@ namespace TaxServices.Application.Services
                     "A document cannot be moved into a cancelled tax case.");
             }
 
+            if (document.TaxCaseId != taxCase.Id)
+                document.DocumentRequestId = null;
+
             document.TaxCaseId = taxCase.Id;
             document.TaxYear = taxCase.TaxYear;
 
+            await _context.SaveChangesAsync(cancellationToken);
+            await RefreshDetachedRequestAsync(previousRequestId, document.DocumentRequestId, cancellationToken);
+        }
+
+        /// <summary>
+        /// A file taken out of its checklist line may leave that line open again.
+        /// </summary>
+        private async Task RefreshDetachedRequestAsync(Guid? previousRequestId, Guid? currentRequestId, CancellationToken cancellationToken)
+        {
+            if (!previousRequestId.HasValue || previousRequestId == currentRequestId)
+                return;
+
+            var documentRequest = await _context.DocumentRequests
+                .FirstOrDefaultAsync(r => r.Id == previousRequestId.Value, cancellationToken);
+
+            if (documentRequest == null)
+                return;
+
+            await CaseProgress.RefreshRequestAsync(_context, documentRequest, cancellationToken);
+            await _context.SaveChangesAsync(cancellationToken);
+
+            await CaseProgress.RefreshCaseAsync(_context, documentRequest.TaxCaseId, documentRequest.TenantId, cancellationToken);
             await _context.SaveChangesAsync(cancellationToken);
         }
 
@@ -435,6 +507,50 @@ namespace TaxServices.Application.Services
                 .FirstAsync(d => d.Id == id, cancellationToken);
         }
 
+        public async Task<DocumentResponse> ReviewAsync(Guid id, ReviewDocumentRequest request, CancellationToken cancellationToken = default)
+        {
+            var tenantId = _tenantContext.TenantId;
+
+            var document = await _context.Documents
+                .FirstOrDefaultAsync(
+                    d => d.Id == id && d.TenantId == tenantId,
+                    cancellationToken)
+                ?? throw new KeyNotFoundException("Document not found.");
+
+            if (document.Source != DocumentSource.Client)
+                throw new InvalidOperationException(
+                    "Only documents the client sent are reviewed.");
+
+            var note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim();
+
+            if (!request.Accepted && note == null)
+                throw new ArgumentException(
+                    "Tell the client why the document is rejected.");
+
+            document.ReviewStatus = request.Accepted
+                ? DocumentReviewStatus.Accepted
+                : DocumentReviewStatus.Rejected;
+            document.ReviewNote = note;
+            document.ReviewedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync(cancellationToken);
+
+            if (document.DocumentRequestId.HasValue)
+            {
+                var documentRequest = await _context.DocumentRequests
+                    .FirstAsync(r => r.Id == document.DocumentRequestId.Value, cancellationToken);
+
+                await CaseProgress.RefreshRequestAsync(_context, documentRequest, cancellationToken);
+                await _context.SaveChangesAsync(cancellationToken);
+
+                await CaseProgress.RefreshCaseAsync(_context, documentRequest.TaxCaseId, tenantId, cancellationToken);
+                await _context.SaveChangesAsync(cancellationToken);
+            }
+
+            return await GetDocumentResponseQuery()
+                .FirstAsync(d => d.Id == id, cancellationToken);
+        }
+
         private static DocumentResponse MapToResponse(Document document)
         {
             return new DocumentResponse
@@ -497,6 +613,11 @@ namespace TaxServices.Application.Services
 
                 from s in serviceGroup.DefaultIfEmpty()
 
+                join r in _context.DocumentRequests.AsNoTracking()
+                    on d.DocumentRequestId equals (Guid?)r.Id
+                    into requestGroup
+                from r in requestGroup.DefaultIfEmpty()
+
                 where d.TenantId == tenantId
 
                 select new DocumentResponse
@@ -513,6 +634,8 @@ namespace TaxServices.Application.Services
                     UploadedAt = d.UploadedAt,
 
                     TaxYear = d.TaxYear,
+                    DocumentRequestId = d.DocumentRequestId,
+                    DocumentRequestTitle = r != null ? r.Title : null,
                     Category = d.Category,
                     Source = d.Source,
                     IsVisibleToClient = d.IsVisibleToClient,

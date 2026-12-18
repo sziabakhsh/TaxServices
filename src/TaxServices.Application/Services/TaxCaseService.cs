@@ -3,6 +3,7 @@ using TaxServices.Application.Common.Pagination;
 using TaxServices.Application.DTOs.Cases;
 using TaxServices.Application.Interfaces;
 using TaxServices.Domain.Cases;
+using TaxServices.Domain.Documents;
 
 namespace TaxServices.Application.Services
 {
@@ -253,6 +254,25 @@ namespace TaxServices.Application.Services
             {
                 throw new InvalidOperationException(
                     $"A tax case cannot move from {taxCase.Status} to {request.Status}.");
+            }
+
+            if (request.Status == CaseStatus.Completed &&
+                taxCase.Status != CaseStatus.Completed)
+            {
+                var hasOutstandingRequests = await _context.DocumentRequests
+                    .AsNoTracking()
+                    .AnyAsync(
+                        r => r.TaxCaseId == taxCase.Id &&
+                             r.TenantId == tenantId &&
+                             (r.Status == DocumentRequestStatus.Open ||
+                              r.Status == DocumentRequestStatus.Submitted),
+                        cancellationToken);
+
+                if (hasOutstandingRequests)
+                {
+                    throw new InvalidOperationException(
+                        "Review or cancel the outstanding document requests before completing the case.");
+                }
             }
 
             if (request.Status != CaseStatus.Cancelled &&

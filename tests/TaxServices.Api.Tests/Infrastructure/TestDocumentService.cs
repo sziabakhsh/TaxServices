@@ -112,4 +112,12 @@ public class TestDocumentService : IDocumentService
     {
         throw new NotSupportedException();
     }
+
+    public Task<DocumentResponse> ReviewAsync(
+        Guid id,
+        ReviewDocumentRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        throw new NotSupportedException();
+    }
 }

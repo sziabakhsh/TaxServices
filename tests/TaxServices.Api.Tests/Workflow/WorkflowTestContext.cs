@@ -51,6 +51,7 @@ public sealed class WorkflowTestContext : IDisposable
             })));
 
         Cases = new TaxCaseService(Db, Tenant);
+        Requests = new DocumentRequestService(Db, Tenant);
     }
 
     public Guid TenantId { get; } = Guid.NewGuid();
@@ -64,6 +65,14 @@ public sealed class WorkflowTestContext : IDisposable
     public DocumentService Documents { get; }
 
     public TaxCaseService Cases { get; }
+
+    public DocumentRequestService Requests { get; }
+
+    public async Task<CaseStatus> CaseStatusAsync(Guid taxCaseId)
+    {
+        Db.ChangeTracker.Clear();
+        return (await Db.TaxCases.AsNoTracking().SingleAsync(x => x.Id == taxCaseId)).Status;
+    }
 
     public async Task<Client> AddClientAsync(string email = "client@example.com")
     {
@@ -148,7 +157,8 @@ public sealed class WorkflowTestContext : IDisposable
         DocumentSource source = DocumentSource.Client,
         DocumentCategory category = DocumentCategory.IncomeSlip,
         int? taxYear = null,
-        bool isVisibleToClient = true)
+        bool isVisibleToClient = true,
+        Guid? documentRequestId = null)
     {
         var bytes = Encoding.UTF8.GetBytes("%PDF-1.4 test");
 
@@ -156,6 +166,7 @@ public sealed class WorkflowTestContext : IDisposable
         {
             ClientId = clientId,
             TaxCaseId = taxCaseId,
+            DocumentRequestId = documentRequestId,
             FileName = "t4.pdf",
             ContentType = "application/pdf",
             FileSize = bytes.Length,

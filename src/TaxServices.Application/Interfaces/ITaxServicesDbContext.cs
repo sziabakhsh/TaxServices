@@ -22,6 +22,7 @@ namespace TaxServices.Application.Interfaces
         DbSet<Service> Services { get; }
         DbSet<TaxCase> TaxCases { get; }
         DbSet<Document> Documents { get; }
+        DbSet<DocumentRequest> DocumentRequests { get; }
         DbSet<DocumentSignature> DocumentSignatures { get; }
         DbSet<DocumentSignatureEvent> DocumentSignatureEvents { get; }
         DbSet<Invoice> Invoices { get; }

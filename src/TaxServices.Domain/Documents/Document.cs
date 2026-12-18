@@ -36,6 +36,11 @@ namespace TaxServices.Domain.Documents
         public DocumentCategory Category { get; set; } = DocumentCategory.Other;
 
         /// <summary>
+        /// The checklist line of the case that this document answers, if any.
+        /// </summary>
+        public Guid? DocumentRequestId { get; set; }
+
+        /// <summary>
         /// The tax year the document belongs to. When the document is in a
         /// tax case it is always the year of that case.
         /// </summary>

@@ -426,6 +426,9 @@ namespace TaxServices.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<Guid?>("DocumentRequestId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<int>("EncryptionVersion")
                         .HasColumnType("int");
 
@@ -487,6 +490,8 @@ namespace TaxServices.Infrastructure.Migrations
 
                     b.HasIndex("ClientId");
 
+                    b.HasIndex("DocumentRequestId");
+
                     b.HasIndex("TaxCaseId");
 
                     b.HasIndex("TenantId", "ClientId");
@@ -494,6 +499,56 @@ namespace TaxServices.Infrastructure.Migrations
                     b.HasIndex("TenantId", "ClientId", "TaxYear");
 
                     b.ToTable("Documents");
+                });
+
+            modelBuilder.Entity("TaxServices.Domain.Documents.DocumentRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Category")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime?>("FulfilledAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("TaxCaseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClientId");
+
+                    b.HasIndex("TaxCaseId");
+
+                    b.HasIndex("TenantId", "TaxCaseId", "Status");
+
+                    b.ToTable("DocumentRequests", (string)null);
                 });
 
             modelBuilder.Entity("TaxServices.Domain.Documents.DocumentSignature", b =>
@@ -1116,12 +1171,32 @@ namespace TaxServices.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("TaxServices.Domain.Documents.DocumentRequest", null)
+                        .WithMany()
+                        .HasForeignKey("DocumentRequestId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("TaxServices.Domain.Cases.TaxCase", null)
                         .WithMany()
                         .HasForeignKey("TaxCaseId")
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Client");
+                });
+
+            modelBuilder.Entity("TaxServices.Domain.Documents.DocumentRequest", b =>
+                {
+                    b.HasOne("TaxServices.Domain.Clients.Client", null)
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("TaxServices.Domain.Cases.TaxCase", null)
+                        .WithMany()
+                        .HasForeignKey("TaxCaseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("TaxServices.Domain.Documents.DocumentSignature", b =>

@@ -23,6 +23,13 @@ namespace TaxServices.Infrastructure.Persistence.Configurations
 
             builder.HasIndex(d => d.TaxCaseId);
 
+            builder.HasOne<DocumentRequest>()
+                .WithMany()
+                .HasForeignKey(d => d.DocumentRequestId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            builder.HasIndex(d => d.DocumentRequestId);
+
             builder.HasIndex(d => new
             {
                 d.TenantId,

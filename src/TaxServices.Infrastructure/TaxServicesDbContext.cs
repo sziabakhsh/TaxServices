@@ -32,6 +32,7 @@ public class TaxServicesDbContext : IdentityDbContext<AppUser>, ITaxServicesDbCo
     public DbSet<Service> Services => Set<Service>();
     public DbSet<TaxCase> TaxCases => Set<TaxCase>();
     public DbSet<Document> Documents => Set<Document>();
+    public DbSet<DocumentRequest> DocumentRequests => Set<DocumentRequest>();
     public DbSet<DocumentSignature> DocumentSignatures => Set<DocumentSignature>();
     public DbSet<DocumentSignatureEvent> DocumentSignatureEvents => Set<DocumentSignatureEvent>();
     public DbSet<Invoice> Invoices => Set<Invoice>();

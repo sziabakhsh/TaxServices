@@ -31,7 +31,8 @@ namespace TaxServices.Api.Controllers
             CancellationToken cancellationToken,
             DocumentCategory category = DocumentCategory.Other,
             int? taxYear = null,
-            bool isVisibleToClient = true)
+            bool isVisibleToClient = true,
+            Guid? documentRequestId = null)
         {
             await using var stream = file.OpenReadStream();
 
@@ -39,6 +40,7 @@ namespace TaxServices.Api.Controllers
             {
                 ClientId = clientId,
                 TaxCaseId = taxCaseId,
+                DocumentRequestId = documentRequestId,
                 FileName = file.FileName,
                 ContentType = file.ContentType,
                 FileSize = file.Length,
@@ -130,7 +132,8 @@ namespace TaxServices.Api.Controllers
             IFormFile file,
             CancellationToken cancellationToken,
             DocumentCategory category = DocumentCategory.Other,
-            int? taxYear = null)
+            int? taxYear = null,
+            Guid? documentRequestId = null)
         {
             var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
 
@@ -148,6 +151,7 @@ namespace TaxServices.Api.Controllers
             {
                 ClientId = client.Id,
                 TaxCaseId = taxCaseId,
+                DocumentRequestId = documentRequestId,
                 FileName = file.FileName,
                 ContentType = file.ContentType,
                 FileSize = file.Length,
@@ -256,6 +260,15 @@ namespace TaxServices.Api.Controllers
         public async Task<ActionResult<DocumentResponse>> UpdateVisibility(Guid id, [FromBody] UpdateDocumentVisibilityRequest request, CancellationToken cancellationToken)
         {
             var document = await _documentService.UpdateVisibilityAsync(id, request.IsVisibleToClient, cancellationToken);
+
+            return Ok(document);
+        }
+
+        [HttpPut("{id:guid}/review")]
+        [Authorize(Roles = "Admin,Employee")]
+        public async Task<ActionResult<DocumentResponse>> Review(Guid id, [FromBody] ReviewDocumentRequest request, CancellationToken cancellationToken)
+        {
+            var document = await _documentService.ReviewAsync(id, request, cancellationToken);
 
             return Ok(document);
         }

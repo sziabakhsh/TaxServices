@@ -15,6 +15,10 @@ namespace TaxServices.Application.DTOs.Documents
 
         public Guid? TaxCaseId { get; set; }
 
+        public Guid? DocumentRequestId { get; set; }
+
+        public string? DocumentRequestTitle { get; set; }
+
         public string FileName { get; set; } = string.Empty;
 
         public string ContentType { get; set; } = string.Empty;

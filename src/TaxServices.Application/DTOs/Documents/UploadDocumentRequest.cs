@@ -8,6 +8,12 @@ namespace TaxServices.Application.DTOs.Documents
 
         public Guid? TaxCaseId { get; set; }
 
+        /// <summary>
+        /// The checklist line this file answers. It puts the file in the case
+        /// of that line.
+        /// </summary>
+        public Guid? DocumentRequestId { get; set; }
+
         public string FileName { get; set; } = string.Empty;
 
         public string ContentType { get; set; } = string.Empty;
