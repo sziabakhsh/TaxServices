@@ -17,6 +17,8 @@ namespace TaxServices.Application.Interfaces
         Task SetPasswordAsync(SetPasswordRequest request, CancellationToken cancellationToken = default);
         Task<bool> HasPasswordAsync(string userId, CancellationToken cancellationToken = default);
         Task RequestPasswordResetAsync(string email, CancellationToken cancellationToken = default);
+        Task ConfirmEmailAsync(ConfirmEmailRequest request, CancellationToken cancellationToken = default);
+        Task ResendEmailConfirmationAsync(string email, CancellationToken cancellationToken = default);
         Task<TwoFactorStatusResponse> GetTwoFactorStatusAsync(string userId);
         Task RequestEnableTwoFactorAsync(string userId);
         Task ConfirmEnableTwoFactorAsync(string userId, TwoFactorCodeRequest request);

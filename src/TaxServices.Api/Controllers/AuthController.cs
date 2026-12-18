@@ -69,6 +69,27 @@ namespace TaxServices.Api.Controllers
             });
         }
 
+        [HttpPost("confirm-email")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ConfirmEmail([FromBody] ConfirmEmailRequest request, CancellationToken cancellationToken)
+        {
+            await _authService.ConfirmEmailAsync(request, cancellationToken);
+
+            return NoContent();
+        }
+
+        [HttpPost("resend-confirmation")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ResendConfirmation([FromBody] ResendEmailConfirmationRequest request, CancellationToken cancellationToken)
+        {
+            await _authService.ResendEmailConfirmationAsync(request.Email, cancellationToken);
+
+            return Ok(new
+            {
+                message = "If this account is waiting for confirmation, a new confirmation link has been sent."
+            });
+        }
+
         [HttpPost("verify-2fa")]
         public async Task<IActionResult> VerifyTwoFactor(VerifyTwoFactorRequest request)
         {

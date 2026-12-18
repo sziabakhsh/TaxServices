@@ -29,6 +29,7 @@ public class GlobalExceptionHandler : IExceptionHandler
         var title = "An unexpected error occurred.";
         var detail =
             "An internal server error occurred. Please try again later.";
+        string? errorCode = null;
          
         if (exception is ArgumentException or ValidationException)
         {
@@ -78,6 +79,13 @@ public class GlobalExceptionHandler : IExceptionHandler
             title = "Account inactive.";
             detail = exception.Message;
         }
+        else if (exception is EmailNotConfirmedException)
+        {
+            statusCode = StatusCodes.Status403Forbidden;
+            title = "Email not confirmed.";
+            detail = exception.Message;
+            errorCode = "email_not_confirmed";
+        }
 
         var problemDetails = new ProblemDetails
         {
@@ -89,6 +97,11 @@ public class GlobalExceptionHandler : IExceptionHandler
 
         problemDetails.Extensions["traceId"] =
             httpContext.TraceIdentifier;
+
+        if (errorCode is not null)
+        {
+            problemDetails.Extensions["code"] = errorCode;
+        }
 
         httpContext.Response.StatusCode = statusCode;
 

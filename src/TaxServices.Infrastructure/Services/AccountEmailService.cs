@@ -42,7 +42,7 @@ namespace TaxServices.Infrastructure.Services
 
                 <p>Hello {WebUtility.HtmlEncode(firstName)},</p>
 
-                <p>Your employee account has been created.</p>
+                <p>Your account has been created.</p>
 
                 <p>Please use the link below to set your password:</p>
 
@@ -56,6 +56,46 @@ namespace TaxServices.Infrastructure.Services
             await _emailService.SendAsync(
                 email,
                 "Set up your password",
+                emailBody,
+                cancellationToken);
+        }
+
+        public async Task SendEmailConfirmationAsync(
+            string firstName,
+            string email,
+            string token,
+            CancellationToken cancellationToken = default)
+        {
+            var encodedEmail =
+                WebUtility.UrlEncode(email);
+
+            var encodedToken =
+                WebEncoders.Base64UrlEncode(
+                    Encoding.UTF8.GetBytes(token));
+
+            var confirmUrl =
+                $"{_frontendOptions.BaseUrl.TrimEnd('/')}/confirm-email" +
+                $"?email={encodedEmail}&token={encodedToken}";
+
+            var emailBody = $"""
+                <h2>Welcome to Amazing Accountant and Tax Services</h2>
+
+                <p>Hello {WebUtility.HtmlEncode(firstName)},</p>
+
+                <p>Thank you for creating your client account.</p>
+
+                <p>Please confirm your email address to activate your account and sign in to your client portal:</p>
+
+                <p>
+                    <a href="{confirmUrl}">Confirm my email address</a>
+                </p>
+
+                <p>If you did not create this account, you can ignore this email.</p>
+                """;
+
+            await _emailService.SendAsync(
+                email,
+                "Confirm your email address",
                 emailBody,
                 cancellationToken);
         }
