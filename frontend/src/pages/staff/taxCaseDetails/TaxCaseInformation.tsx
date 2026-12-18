@@ -45,6 +45,16 @@ export default function TaxCaseInformation({
 
             <div className="staff-tax-case-details__info">
               <span className="staff-tax-case-details__label">
+                For
+              </span>
+
+              <span className="staff-tax-case-details__value">
+                {taxCase.businessName ?? 'The client personally'}
+              </span>
+            </div>
+
+            <div className="staff-tax-case-details__info">
+              <span className="staff-tax-case-details__label">
                 Tax Year
               </span>
 

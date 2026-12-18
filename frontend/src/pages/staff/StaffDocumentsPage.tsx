@@ -18,6 +18,11 @@ import { useDeleteDocument } from '../../features/documents/useDeleteDocument'
 import { useAssignDocumentToCase } from '../../features/documents/useAssignDocumentToCase'
 import StaffDocumentSignature from '../../features/signatures/StaffDocumentSignature'
 
+import {
+  DocumentSource,
+  documentCategoryLabels,
+  documentReviewStatusLabels,
+} from '../../features/documents/documents.types'
 import '@theme/pages/staff/StaffDocumentsPage.css'
 
 const currentYear = new Date().getFullYear()
@@ -319,6 +324,16 @@ export default function StaffDocumentsPage() {
                     <strong>
                       {document.fileName}
                     </strong>
+
+                    <div className="staff-documents__meta">
+                      {documentCategoryLabels[document.category] ?? 'Other'}
+                      {' • '}
+                      {document.source === DocumentSource.Client
+                        ? `From client • ${documentReviewStatusLabels[document.reviewStatus]}`
+                        : document.isVisibleToClient
+                          ? 'Shared with client'
+                          : 'Internal'}
+                    </div>
                   </td>
 
                   <td>

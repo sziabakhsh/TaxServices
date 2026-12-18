@@ -6,6 +6,10 @@ import { useClientTaxCases } from '../../features/cases/useClientTaxCases'
 import { useCreateTaxCase } from '../../features/cases/useCreateTaxCase'
 import { useEmployeeOptions } from '../../features/employees/useEmployeeOptions'
 import { useServices } from '../../features/services/useServices'
+import { useClientBusinesses } from '../../features/businesses/useClientBusinesses'
+import { apiErrorMessage } from '../../services/http/apiError'
+
+import ClientBusinessesPanel from './components/ClientBusinessesPanel'
 
 import '@theme/pages/staff/StaffClientCasesPage.css'
 
@@ -44,6 +48,12 @@ export default function StaffClientCasesPage() {
   const [serviceId, setServiceId] = useState('')
   const [description, setDescription] = useState('')
   const [employeeId, setEmployeeId] = useState('')
+  const [businessId, setBusinessId] = useState('')
+
+  const { data: businesses } = useClientBusinesses(clientId)
+
+  const activeBusinesses =
+    businesses?.filter((business) => business.isActive) ?? []
 
   const {
     data: client,
@@ -88,6 +98,7 @@ export default function StaffClientCasesPage() {
         clientId,
         serviceId,
         employeeId: employeeId || null,
+        businessId: businessId || null,
         taxYear,
         description: description.trim(),
       })
@@ -95,6 +106,7 @@ export default function StaffClientCasesPage() {
       setServiceId('')
       setDescription('')
       setEmployeeId('')
+      setBusinessId('')
     } catch {
       // Error state is displayed below.
     }
@@ -257,6 +269,34 @@ export default function StaffClientCasesPage() {
             </select>
           </div>
 
+          <div className="staff-client-cases__field">
+            <label htmlFor="tax-case-business">
+              For
+            </label>
+
+            <select
+              id="tax-case-business"
+              value={businessId}
+              onChange={(event) =>
+                setBusinessId(event.target.value)
+              }
+              disabled={createTaxCase.isPending}
+            >
+              <option value="">
+                The client personally
+              </option>
+
+              {activeBusinesses.map((business) => (
+                <option
+                  key={business.businessId}
+                  value={business.businessId}
+                >
+                  {business.legalName} ({business.businessNumber})
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="staff-client-cases__field staff-client-cases__field--description">
             <label htmlFor="tax-case-description">
               Description
@@ -303,10 +343,15 @@ export default function StaffClientCasesPage() {
 
         {createTaxCase.isError && (
           <div className="staff-client-cases__message staff-client-cases__message--error">
-            Unable to create the tax case.
+            {apiErrorMessage(
+              createTaxCase.error,
+              'Unable to create the tax case.'
+            )}
           </div>
         )}
       </div>
+
+      {clientId && <ClientBusinessesPanel clientId={clientId} />}
 
       {!taxCases?.length ? (
         <div className="staff-client-cases__state">
@@ -339,6 +384,10 @@ export default function StaffClientCasesPage() {
                       <strong>
                         {taxCase.serviceName}
                       </strong>
+
+                      {taxCase.businessName && (
+                        <div>{taxCase.businessName}</div>
+                      )}
                     </td>
 
                     <td>{taxCase.taxYear}</td>

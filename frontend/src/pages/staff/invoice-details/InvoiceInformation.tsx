@@ -32,6 +32,18 @@ export function InvoiceInformation({ invoice }: { invoice: Invoice }) {
             </div>
         </div>
 
+        {invoice.taxCaseLabel && (
+          <div>
+            <span className="staff-invoice-details__label">
+              Tax Case
+            </span>
+
+            <strong>
+              {invoice.taxCaseLabel}
+            </strong>
+          </div>
+        )}
+
           <div>
             <span className="staff-invoice-details__label">
               Issue Date

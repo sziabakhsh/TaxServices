@@ -13,6 +13,11 @@ import {
 import { useCreateInvoice } from '../../features/invoices/useInvoices'
 import { useClients } from '../../features/clients/useClients'
 import { useServices } from '../../features/services/useServices'
+import { useClientTaxCases } from '../../features/cases/useClientTaxCases'
+import {
+  CaseStatus,
+  caseStatusLabels,
+} from '../../features/cases/case.types'
 
 import InvoiceItems from './create-invoice/InvoiceItems'
 import InvoiceSummary from './create-invoice/InvoiceSummary'
@@ -117,11 +122,23 @@ export default function CreateInvoicePage() {
     }
   }, [clientSearch])
 
+  const [taxCaseId, setTaxCaseId] = useState('')
+
+  const { data: clientTaxCases } = useClientTaxCases(
+    clientId || undefined
+  )
+
+  const billableTaxCases =
+    clientTaxCases?.filter(
+      taxCase => taxCase.status !== CaseStatus.Cancelled
+    ) ?? []
+
   function selectClient(
     id: string,
     label: string
   ) {
     setClientId(id)
+    setTaxCaseId('')
     setSelectedClientLabel(label)
     setClientSearch('')
     setClientPickerOpen(false)
@@ -329,6 +346,7 @@ export default function CreateInvoicePage() {
     try {
       await createInvoice.mutateAsync({
         clientId,
+        taxCaseId: taxCaseId || null,
         issueDate,
         dueDate,
         taxRate: Number(taxRate),
@@ -536,6 +554,44 @@ export default function CreateInvoicePage() {
                 </div>
               )}
             </div>
+
+            {clientId && (
+              <label className="create-invoice-page__field create-invoice-page__field--full">
+                Tax Case (optional)
+
+                <select
+                  value={taxCaseId}
+                  onChange={event =>
+                    setTaxCaseId(
+                      event.target.value
+                    )
+                  }
+                  disabled={
+                    createInvoice.isPending
+                  }
+                >
+                  <option value="">
+                    Not linked to a case
+                  </option>
+
+                  {billableTaxCases.map(
+                    taxCase => (
+                      <option
+                        key={taxCase.id}
+                        value={taxCase.id}
+                      >
+                        {taxCase.serviceName}
+                        {taxCase.businessName
+                          ? ` (${taxCase.businessName})`
+                          : ''}{' '}
+                        — {taxCase.taxYear} —{' '}
+                        {caseStatusLabels[taxCase.status]}
+                      </option>
+                    )
+                  )}
+                </select>
+              </label>
+            )}
 
             <label className="create-invoice-page__field">
               Issue Date

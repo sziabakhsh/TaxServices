@@ -38,6 +38,8 @@ export const invoiceStatusLabels: Record<
 export interface Invoice {
   id: string
   clientId: string
+  taxCaseId?: string | null
+  taxCaseLabel?: string | null
   clientName: string
   clientEmail: string
   invoiceNumber: string
@@ -55,6 +57,7 @@ export interface Invoice {
 
 export interface CreateInvoiceRequest {
   clientId: string
+  taxCaseId?: string | null
   issueDate: string
   dueDate: string
   taxRate: number
@@ -63,6 +66,8 @@ export interface CreateInvoiceRequest {
 }
 
 export interface UpdateInvoiceRequest {
+  /** Send the current case to keep it: null takes the invoice off its case. */
+  taxCaseId?: string | null
   issueDate: string
   dueDate: string
   taxRate: number

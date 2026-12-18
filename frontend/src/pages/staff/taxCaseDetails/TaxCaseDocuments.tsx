@@ -1,3 +1,13 @@
+import { useState } from 'react'
+
+import {
+  DocumentCategory,
+  DocumentReviewStatus,
+  DocumentSource,
+  allDocumentCategories,
+  documentCategoryLabels,
+  documentReviewStatusLabels,
+} from '../../../features/documents/documents.types'
 import type { DocumentItem } from '../../../features/documents/documents.types'
 
 function formatFileSize(fileSize: number) {
@@ -14,26 +24,47 @@ interface TaxCaseDocumentsProps {
   documents?: DocumentItem[]
   areDocumentsLoading: boolean
   areDocumentsError: boolean
+  canUpload: boolean
   selectedFile: File | null
   setSelectedFile: (file: File | null) => void
+  uploadCategory: DocumentCategory
+  setUploadCategory: (category: DocumentCategory) => void
+  uploadVisibleToClient: boolean
+  setUploadVisibleToClient: (visible: boolean) => void
   isUploading: boolean
   uploadSuccess: boolean
-  uploadError: boolean
+  uploadErrorMessage: string | null
   isDeleting: boolean
   deletingDocumentId?: string
-  deleteError: boolean
+  deleteErrorMessage: string | null
   downloadingDocumentId: string | null
+  isReviewing: boolean
+  reviewErrorMessage: string | null
   onUpload: () => void
   onDownload: (documentId: string, fileName: string) => void
   onDelete: (documentId: string, fileName: string) => void
+  onReview: (documentId: string, accepted: boolean, note?: string) => Promise<void>
+  onToggleVisibility: (document: DocumentItem) => void
 }
 
 export default function TaxCaseDocuments({
-  documents, areDocumentsLoading, areDocumentsError,
-  selectedFile, setSelectedFile, isUploading, uploadSuccess, uploadError,
-  isDeleting, deletingDocumentId, deleteError, downloadingDocumentId,
-  onUpload, onDownload, onDelete,
+  documents, areDocumentsLoading, areDocumentsError, canUpload,
+  selectedFile, setSelectedFile, uploadCategory, setUploadCategory,
+  uploadVisibleToClient, setUploadVisibleToClient,
+  isUploading, uploadSuccess, uploadErrorMessage,
+  isDeleting, deletingDocumentId, deleteErrorMessage, downloadingDocumentId,
+  isReviewing, reviewErrorMessage,
+  onUpload, onDownload, onDelete, onReview, onToggleVisibility,
 }: TaxCaseDocumentsProps) {
+  const [rejectingId, setRejectingId] = useState<string | null>(null)
+  const [rejectNote, setRejectNote] = useState('')
+
+  async function confirmReject(documentId: string) {
+    await onReview(documentId, false, rejectNote.trim())
+    setRejectingId(null)
+    setRejectNote('')
+  }
+
   return (
     <div className="staff-tax-case-details__card">
           <h2 className="staff-tax-case-details__section-title">
@@ -41,9 +72,11 @@ export default function TaxCaseDocuments({
           </h2>
 
           <p className="staff-tax-case-details__section-description">
-            Upload and manage documents attached to this tax case.
+            Review what the client sent, and share files with the client
+            or keep them internal.
           </p>
 
+          {canUpload ? (
           <div className="staff-tax-case-details__document-upload">
             <div className="staff-tax-case-details__document-file">
               <label
@@ -66,6 +99,46 @@ export default function TaxCaseDocuments({
               />
             </div>
 
+            <div className="staff-tax-case-details__document-file">
+              <label
+                htmlFor="caseDocumentCategory"
+                className="staff-tax-case-details__label"
+              >
+                Category
+              </label>
+
+              <select
+                id="caseDocumentCategory"
+                className="staff-tax-case-details__select"
+                value={uploadCategory}
+                onChange={(event) => {
+                  const category = Number(event.target.value) as DocumentCategory
+                  setUploadCategory(category)
+                  // Working papers are internal by default.
+                  setUploadVisibleToClient(category !== DocumentCategory.WorkingPaper)
+                }}
+                disabled={isUploading}
+              >
+                {allDocumentCategories.map((value) => (
+                  <option key={value} value={value}>
+                    {documentCategoryLabels[value]}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <label className="staff-tax-case-details__checkbox">
+              <input
+                type="checkbox"
+                checked={uploadVisibleToClient}
+                onChange={(event) =>
+                  setUploadVisibleToClient(event.target.checked)
+                }
+                disabled={isUploading}
+              />
+              Client can see it
+            </label>
+
             <button
               type="button"
               className="staff-tax-case-details__upload-button"
@@ -80,6 +153,11 @@ export default function TaxCaseDocuments({
                 : 'Upload Document'}
             </button>
           </div>
+          ) : (
+            <p className="staff-tax-case-details__state">
+              A cancelled case takes no new documents.
+            </p>
+          )}
 
           {uploadSuccess && (
             <p className="staff-tax-case-details__success">
@@ -87,15 +165,21 @@ export default function TaxCaseDocuments({
             </p>
           )}
 
-          {uploadError && (
+          {uploadErrorMessage && (
             <p className="staff-tax-case-details__error">
-              Failed to upload document.
+              {uploadErrorMessage}
             </p>
           )}
 
-          {deleteError && (
+          {deleteErrorMessage && (
             <p className="staff-tax-case-details__error">
-              Failed to delete document.
+              {deleteErrorMessage}
+            </p>
+          )}
+
+          {reviewErrorMessage && (
+            <p className="staff-tax-case-details__error">
+              {reviewErrorMessage}
             </p>
           )}
 
@@ -128,6 +212,9 @@ export default function TaxCaseDocuments({
                   <thead>
                     <tr>
                       <th>File Name</th>
+                      <th>Category</th>
+                      <th>From</th>
+                      <th>Review</th>
                       <th>File Size</th>
                       <th>Uploaded</th>
                       <th>Actions</th>
@@ -135,9 +222,51 @@ export default function TaxCaseDocuments({
                   </thead>
 
                   <tbody>
-                    {documents.map((document) => (
+                    {documents.map((document) => {
+                      const fromClient = document.source === DocumentSource.Client
+
+                      return (
                       <tr key={document.id}>
-                        <td>{document.fileName}</td>
+                        <td>
+                          {document.fileName}
+                          {document.documentRequestTitle && (
+                            <div>For: {document.documentRequestTitle}</div>
+                          )}
+                        </td>
+
+                        <td>
+                          {documentCategoryLabels[document.category] ?? 'Other'}
+                        </td>
+
+                        <td>
+                          {fromClient ? 'Client' : 'Staff'}
+                          {!fromClient && (
+                            <div>
+                              {document.isVisibleToClient
+                                ? 'Shared with client'
+                                : 'Internal'}
+                            </div>
+                          )}
+                        </td>
+
+                        <td>
+                          {fromClient ? (
+                            <>
+                              <span
+                                className={`staff-tax-case-details__badge staff-tax-case-details__badge--${DocumentReviewStatus[
+                                  document.reviewStatus
+                                ].toLowerCase()}`}
+                              >
+                                {documentReviewStatusLabels[document.reviewStatus]}
+                              </span>
+                              {document.reviewNote && (
+                                <div>{document.reviewNote}</div>
+                              )}
+                            </>
+                          ) : (
+                            '—'
+                          )}
+                        </td>
 
                         <td>
                           {formatFileSize(
@@ -174,6 +303,45 @@ export default function TaxCaseDocuments({
                                 : 'Download'}
                             </button>
 
+                            {fromClient &&
+                              document.reviewStatus !== DocumentReviewStatus.Accepted && (
+                                <button
+                                  type="button"
+                                  className="staff-tax-case-details__download-button"
+                                  onClick={() => onReview(document.id, true)}
+                                  disabled={isReviewing}
+                                >
+                                  Accept
+                                </button>
+                              )}
+
+                            {fromClient &&
+                              document.reviewStatus !== DocumentReviewStatus.Rejected && (
+                                <button
+                                  type="button"
+                                  className="staff-tax-case-details__delete-button"
+                                  onClick={() => {
+                                    setRejectingId(document.id)
+                                    setRejectNote('')
+                                  }}
+                                  disabled={isReviewing}
+                                >
+                                  Reject
+                                </button>
+                              )}
+
+                            {!fromClient && (
+                              <button
+                                type="button"
+                                className="staff-tax-case-details__download-button"
+                                onClick={() => onToggleVisibility(document)}
+                              >
+                                {document.isVisibleToClient
+                                  ? 'Make internal'
+                                  : 'Share with client'}
+                              </button>
+                            )}
+
                             <button
                               type="button"
                               className="staff-tax-case-details__delete-button"
@@ -195,9 +363,41 @@ export default function TaxCaseDocuments({
                                 : 'Delete'}
                             </button>
                           </div>
+
+                          {rejectingId === document.id && (
+                            <div className="staff-tax-case-details__reject">
+                              <input
+                                type="text"
+                                className="staff-tax-case-details__input"
+                                placeholder="Why? The client reads this."
+                                value={rejectNote}
+                                maxLength={1000}
+                                onChange={(event) => setRejectNote(event.target.value)}
+                                autoFocus
+                              />
+
+                              <button
+                                type="button"
+                                className="staff-tax-case-details__delete-button"
+                                onClick={() => confirmReject(document.id)}
+                                disabled={!rejectNote.trim() || isReviewing}
+                              >
+                                Send rejection
+                              </button>
+
+                              <button
+                                type="button"
+                                className="staff-tax-case-details__download-button"
+                                onClick={() => setRejectingId(null)}
+                              >
+                                Back
+                              </button>
+                            </div>
+                          )}
                         </td>
                       </tr>
-                    ))}
+                      )
+                    })}
                   </tbody>
                 </table>
               </div>

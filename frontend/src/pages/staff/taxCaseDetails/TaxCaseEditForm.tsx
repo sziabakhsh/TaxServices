@@ -1,5 +1,9 @@
 import type { Dispatch, SetStateAction } from 'react'
-import { CaseStatus } from '../../../features/cases/case.types'
+import {
+  CaseStatus,
+  caseStatusLabels,
+} from '../../../features/cases/case.types'
+import type { ClientBusiness } from '../../../features/businesses/business.types'
 import type { Employee } from '../../../features/employees/employee.types'
 import type { Service } from '../../../features/services/service.types'
 
@@ -10,6 +14,10 @@ type TaxCaseEditFormProps = {
   setTaxYear: Dispatch<SetStateAction<number>>
   status: CaseStatus
   setStatus: Dispatch<SetStateAction<CaseStatus>>
+  statusOptions: CaseStatus[]
+  businessId: string
+  setBusinessId: Dispatch<SetStateAction<string>>
+  businesses: ClientBusiness[] | undefined
   employeeId: string
   setEmployeeId: Dispatch<SetStateAction<string>>
   description: string
@@ -24,16 +32,18 @@ type TaxCaseEditFormProps = {
   hasChanges: boolean
   isSuccess: boolean
   isError: boolean
+  errorMessage: string
   onSave: () => void
 }
 
 export default function TaxCaseEditForm({
   serviceId, setServiceId, taxYear, setTaxYear,
-  status, setStatus, employeeId, setEmployeeId,
+  status, setStatus, statusOptions, businessId, setBusinessId, businesses,
+  employeeId, setEmployeeId,
   description, setDescription, availableServices,
   activeEmployees, areServicesLoading, areServicesError,
   areEmployeesLoading, areEmployeesError,
-  isSaving, hasChanges, isSuccess, isError, onSave,
+  isSaving, hasChanges, isSuccess, isError, errorMessage, onSave,
 }: TaxCaseEditFormProps) {
   return (
         <div className="staff-tax-case-details__card">
@@ -42,8 +52,9 @@ export default function TaxCaseEditForm({
           </h2>
 
           <p className="staff-tax-case-details__section-description">
-            Update the service, tax year, status, employee, or
-            description.
+            Update the service, tax year, status, business,
+            employee, or description. The status offers only the
+            next steps of the workflow.
           </p>
 
           <div className="staff-tax-case-details__edit-grid">
@@ -123,29 +134,44 @@ export default function TaxCaseEditForm({
                 }
                 disabled={isSaving}
               >
-                <option value={CaseStatus.Draft}>
-                  Draft
+                {statusOptions.map((option) => (
+                  <option key={option} value={option}>
+                    {caseStatusLabels[option]}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="staff-tax-case-details__field">
+              <label
+                htmlFor="business"
+                className="staff-tax-case-details__label"
+              >
+                For
+              </label>
+
+              <select
+                id="business"
+                className="staff-tax-case-details__select"
+                value={businessId}
+                onChange={(event) =>
+                  setBusinessId(event.target.value)
+                }
+                disabled={isSaving}
+              >
+                <option value="">
+                  The client personally
                 </option>
 
-                <option value={CaseStatus.Open}>
-                  Open
-                </option>
-
-                <option value={CaseStatus.InProgress}>
-                  In Progress
-                </option>
-
-                <option value={CaseStatus.WaitingForClient}>
-                  Waiting for Client
-                </option>
-
-                <option value={CaseStatus.Completed}>
-                  Completed
-                </option>
-
-                <option value={CaseStatus.Cancelled}>
-                  Cancelled
-                </option>
+                {businesses?.map((business) => (
+                  <option
+                    key={business.businessId}
+                    value={business.businessId}
+                  >
+                    {business.legalName} ({business.businessNumber})
+                    {!business.isActive ? ' — link ended' : ''}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -238,7 +264,7 @@ export default function TaxCaseEditForm({
 
           {isError && (
             <p className="staff-tax-case-details__error">
-              Failed to update tax case.
+              {errorMessage}
             </p>
           )}
         </div>

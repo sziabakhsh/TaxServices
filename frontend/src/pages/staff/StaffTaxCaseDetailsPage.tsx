@@ -14,12 +14,26 @@ import { useTaxCaseDocuments } from '../../features/documents/useTaxCaseDocument
 import { useUploadClientDocument } from '../../features/documents/useUploadClientDocument'
 import { useDeleteClientDocument } from '../../features/documents/useDeleteClientDocument'
 import { downloadClientDocument } from '../../features/documents/documents.api'
+import {
+  useReviewDocument,
+  useUpdateDocumentVisibility,
+} from '../../features/documents/useDocumentReview'
+import {
+  DocumentCategory,
+  type DocumentItem,
+} from '../../features/documents/documents.types'
+import { useClientBusinesses } from '../../features/businesses/useClientBusinesses'
+import { apiErrorMessage } from '../../services/http/apiError'
 
-import { CaseStatus } from '../../features/cases/case.types'
+import {
+  CaseStatus,
+  nextCaseStatuses,
+} from '../../features/cases/case.types'
 
 import TaxCaseInformation from './taxCaseDetails/TaxCaseInformation'
 import TaxCaseEditForm from './taxCaseDetails/TaxCaseEditForm'
 import TaxCaseDocuments from './taxCaseDetails/TaxCaseDocuments'
+import TaxCaseChecklist from './taxCaseDetails/TaxCaseChecklist'
 
 import '@theme/pages/staff/StaffTaxCaseDetailsPage.css'
 
@@ -64,9 +78,21 @@ export default function StaffTaxCaseDetailsPage() {
     isError: areDocumentsError,
   } = useTaxCaseDocuments(id)
 
+  const { data: businesses } = useClientBusinesses(
+    taxCase?.clientId
+  )
+
   const updateTaxCase = useUpdateTaxCase()
   const uploadDocument = useUploadClientDocument()
   const deleteDocument = useDeleteClientDocument()
+  const reviewDocument = useReviewDocument()
+  const updateVisibility = useUpdateDocumentVisibility()
+
+  const [businessId, setBusinessId] = useState('')
+  const [uploadCategory, setUploadCategory] =
+    useState<DocumentCategory>(DocumentCategory.TaxReturn)
+  const [uploadVisibleToClient, setUploadVisibleToClient] =
+    useState(true)
 
   const [taxYear, setTaxYear] = useState(
     new Date().getFullYear()
@@ -92,6 +118,7 @@ export default function StaffTaxCaseDetailsPage() {
       setStatus(taxCase.status)
       setDescription(taxCase.description)
       setEmployeeId(taxCase.employeeId ?? '')
+      setBusinessId(taxCase.businessId ?? '')
       setServiceId(taxCase.serviceId)
     }
   }, [taxCase])
@@ -106,6 +133,7 @@ export default function StaffTaxCaseDetailsPage() {
       request: {
         serviceId,
         employeeId: employeeId || null,
+        businessId: businessId || null,
         taxYear,
         status,
         description: description.trim(),
@@ -123,6 +151,8 @@ export default function StaffTaxCaseDetailsPage() {
         clientId: taxCase.clientId,
         taxCaseId: id,
         file: selectedFile,
+        category: uploadCategory,
+        isVisibleToClient: uploadVisibleToClient,
       })
 
       setSelectedFile(null)
@@ -172,6 +202,30 @@ export default function StaffTaxCaseDetailsPage() {
     } catch {
       // Error state is displayed below.
     }
+  }
+
+  async function handleReview(
+    documentId: string,
+    accepted: boolean,
+    note?: string
+  ) {
+    try {
+      await reviewDocument.mutateAsync({
+        documentId,
+        taxCaseId: id,
+        request: { accepted, note: note || null },
+      })
+    } catch {
+      // Error state is displayed below.
+    }
+  }
+
+  function handleToggleVisibility(document: DocumentItem) {
+    updateVisibility.mutate({
+      documentId: document.id,
+      taxCaseId: id,
+      isVisibleToClient: !document.isVisibleToClient,
+    })
   }
 
   if (isLoading) {
@@ -228,7 +282,19 @@ export default function StaffTaxCaseDetailsPage() {
     taxYear !== taxCase.taxYear ||
     status !== taxCase.status ||
     description.trim() !== taxCase.description ||
-    employeeId !== (taxCase.employeeId ?? '')
+    employeeId !== (taxCase.employeeId ?? '') ||
+    businessId !== (taxCase.businessId ?? '')
+
+  // Active businesses, and the one already on the case even if its link ended.
+  const caseBusinesses = businesses?.filter(
+    (business) =>
+      business.isActive ||
+      business.businessId === taxCase.businessId
+  )
+
+  const isClosed =
+    taxCase.status === CaseStatus.Completed ||
+    taxCase.status === CaseStatus.Cancelled
 
   return (
     <section className="staff-tax-case-details">
@@ -277,6 +343,10 @@ export default function StaffTaxCaseDetailsPage() {
           setTaxYear={setTaxYear}
           status={status}
           setStatus={setStatus}
+          statusOptions={nextCaseStatuses(taxCase.status)}
+          businessId={businessId}
+          setBusinessId={setBusinessId}
+          businesses={caseBusinesses}
           employeeId={employeeId}
           setEmployeeId={setEmployeeId}
           description={description}
@@ -291,7 +361,17 @@ export default function StaffTaxCaseDetailsPage() {
           hasChanges={hasChanges}
           isSuccess={updateTaxCase.isSuccess}
           isError={updateTaxCase.isError}
+          errorMessage={apiErrorMessage(
+            updateTaxCase.error,
+            'Failed to update tax case.'
+          )}
           onSave={handleSaveChanges}
+        />
+
+        {/* Documents needed from the client */}
+        <TaxCaseChecklist
+          taxCaseId={taxCase.id}
+          isClosed={isClosed}
         />
 
         {/* Documents */}
@@ -299,18 +379,41 @@ export default function StaffTaxCaseDetailsPage() {
           documents={documents}
           areDocumentsLoading={areDocumentsLoading}
           areDocumentsError={areDocumentsError}
+          canUpload={taxCase.status !== CaseStatus.Cancelled}
           selectedFile={selectedFile}
           setSelectedFile={setSelectedFile}
+          uploadCategory={uploadCategory}
+          setUploadCategory={setUploadCategory}
+          uploadVisibleToClient={uploadVisibleToClient}
+          setUploadVisibleToClient={setUploadVisibleToClient}
           isUploading={uploadDocument.isPending}
           uploadSuccess={uploadDocument.isSuccess}
-          uploadError={uploadDocument.isError}
+          uploadErrorMessage={
+            uploadDocument.isError
+              ? apiErrorMessage(uploadDocument.error, 'Failed to upload document.')
+              : null
+          }
           isDeleting={deleteDocument.isPending}
           deletingDocumentId={deleteDocument.variables?.documentId}
-          deleteError={deleteDocument.isError}
+          deleteErrorMessage={
+            deleteDocument.isError
+              ? apiErrorMessage(deleteDocument.error, 'Failed to delete document.')
+              : null
+          }
           downloadingDocumentId={downloadingDocumentId}
+          isReviewing={reviewDocument.isPending}
+          reviewErrorMessage={
+            reviewDocument.isError
+              ? apiErrorMessage(reviewDocument.error, 'Failed to review document.')
+              : updateVisibility.isError
+                ? apiErrorMessage(updateVisibility.error, 'Failed to change who can see the document.')
+                : null
+          }
           onUpload={handleUploadDocument}
           onDownload={handleDownload}
           onDelete={handleDeleteDocument}
+          onReview={handleReview}
+          onToggleVisibility={handleToggleVisibility}
         />
       </div>
     </section>

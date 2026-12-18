@@ -4,6 +4,17 @@ import { useClient } from '../../features/clients/useClient'
 import { useClientDocuments } from '../../features/documents/useClientDocuments'
 import { useUploadClientDocument } from '../../features/documents/useUploadClientDocument'
 import { downloadClientDocument } from '../../features/documents/documents.api'
+import {
+  CaseStatus,
+} from '../../features/cases/case.types'
+import {
+  DocumentCategory,
+  DocumentSource,
+  allDocumentCategories,
+  documentCategoryLabels,
+  documentReviewStatusLabels,
+} from '../../features/documents/documents.types'
+import { apiErrorMessage } from '../../services/http/apiError'
 import '@theme/pages/staff/StaffClientDocumentsPage.css'
 
 import { useClientTaxCases } from '../../features/cases/useClientTaxCases'
@@ -54,6 +65,13 @@ export default function StaffClientDocumentsPage() {
 
   const [file, setFile] = useState<File | null>(null)
   const [taxCaseId, setTaxCaseId] = useState('')
+  const [category, setCategory] = useState<DocumentCategory>(
+    DocumentCategory.Other
+  )
+  const [taxYear, setTaxYear] = useState<number>(
+    new Date().getFullYear() - 1
+  )
+  const [isVisibleToClient, setIsVisibleToClient] = useState(true)
 
   const {
     data: client,
@@ -87,10 +105,15 @@ export default function StaffClientDocumentsPage() {
         clientId,
         file,
         taxCaseId: taxCaseId.trim() || undefined,
+        category,
+        taxYear: taxCaseId ? null : taxYear,
+        isVisibleToClient,
       })
 
       setFile(null)
       setTaxCaseId('')
+      setCategory(DocumentCategory.Other)
+      setIsVisibleToClient(true)
 
       const fileInput = document.getElementById(
         'staff-document-file'
@@ -207,19 +230,74 @@ if (
                 Not linked to a tax case
               </option>
 
-              {taxCases?.map((taxCase) => (
+              {taxCases
+                ?.filter((taxCase) => taxCase.status !== CaseStatus.Cancelled)
+                .map((taxCase) => (
                 <option
                   key={taxCase.id}
                   value={taxCase.id}
                 >
-                  {taxCase.taxYear} — {getCaseStatusLabel(taxCase.status)}
+                  {taxCase.serviceName}
+                  {taxCase.businessName ? ` (${taxCase.businessName})` : ''}
+                  {' '}— {taxCase.taxYear} — {getCaseStatusLabel(taxCase.status)}
                 </option>
               ))}
             </select>
 
             <span className="staff-client-documents__field-help">
-              Optional. Select the tax case this document belongs to.
+              Optional. A document in a case takes the year of the case.
             </span>
+          </div>
+
+          <div className="staff-client-documents__field">
+            <label htmlFor="staff-document-category">
+              Category
+            </label>
+
+            <select
+              id="staff-document-category"
+              value={category}
+              onChange={(event) => {
+                const value = Number(event.target.value) as DocumentCategory
+                setCategory(value)
+                setIsVisibleToClient(value !== DocumentCategory.WorkingPaper)
+              }}
+            >
+              {allDocumentCategories.map((value) => (
+                <option key={value} value={value}>
+                  {documentCategoryLabels[value]}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {!taxCaseId && (
+            <div className="staff-client-documents__field">
+              <label htmlFor="staff-document-tax-year">
+                Tax Year
+              </label>
+
+              <input
+                id="staff-document-tax-year"
+                type="number"
+                min={2000}
+                max={2100}
+                value={taxYear}
+                onChange={(event) => setTaxYear(Number(event.target.value))}
+              />
+            </div>
+          )}
+
+          <div className="staff-client-documents__field">
+            <label htmlFor="staff-document-visible">
+              <input
+                id="staff-document-visible"
+                type="checkbox"
+                checked={isVisibleToClient}
+                onChange={(event) => setIsVisibleToClient(event.target.checked)}
+              />{' '}
+              Client can see it
+            </label>
           </div>
           <button
             type="submit"
@@ -240,8 +318,10 @@ if (
 
         {uploadDocument.isError && (
           <div className="staff-client-documents__message staff-client-documents__message--error">
-            Unable to upload the document. Please check the file and
-            tax case and try again.
+            {apiErrorMessage(
+              uploadDocument.error,
+              'Unable to upload the document. Please check the file and tax case and try again.'
+            )}
           </div>
         )}
       </div>
@@ -272,6 +352,15 @@ if (
                   <tr key={document.id}>
                     <td>
                       <strong>{document.fileName}</strong>
+                      <div className="staff-client-documents__field-help">
+                        {documentCategoryLabels[document.category] ?? 'Other'}
+                        {' • '}
+                        {document.source === DocumentSource.Client
+                          ? `From client • ${documentReviewStatusLabels[document.reviewStatus]}`
+                          : document.isVisibleToClient
+                            ? 'Shared with client'
+                            : 'Internal'}
+                      </div>
                     </td>
 
                     <td>
@@ -295,7 +384,10 @@ if (
                           )}
                         </span>
                       ) : (
-                        <span>Not linked</span>
+                        <span>
+                          Not linked
+                          {document.taxYear ? ` • ${document.taxYear}` : ''}
+                        </span>
                       )}
                     </td>
 

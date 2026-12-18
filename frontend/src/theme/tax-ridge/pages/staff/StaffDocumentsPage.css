@@ -299,3 +299,9 @@
 .staff-documents__signature-cell {
   min-width: 180px;
 }
+
+.staff-documents__meta {
+  margin-top: 4px;
+  color: #687386;
+  font-size: 0.8rem;
+}
