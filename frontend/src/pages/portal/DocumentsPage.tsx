@@ -1,4 +1,5 @@
 import { FormEvent, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useMyClientProfile } from '../../features/clients/useMyClientProfile'
 import {
   CaseStatus,
@@ -274,6 +275,19 @@ export default function DocumentsPage() {
                   ))}
                 </select>
               )}
+
+              {!areTaxCasesLoading &&
+                !areTaxCasesError &&
+                (openTaxCases?.length ?? 0) === 0 && (
+                  <p className="documents-page__hint">
+                    You have no open tax case yet. You can upload
+                    this as a general document, or{' '}
+                    <Link to="/portal/cases">
+                      request a new service
+                    </Link>{' '}
+                    first so the file goes to that case.
+                  </p>
+                )}
             </div>
 
             <div className="documents-page__field">
