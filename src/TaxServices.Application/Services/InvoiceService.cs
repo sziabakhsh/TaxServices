@@ -50,6 +50,11 @@ namespace TaxServices.Application.Services
                     .Select(client => client.Email)
                     .FirstOrDefault() ?? string.Empty,
                     InvoiceNumber = x.InvoiceNumber,
+                    TaxCaseId = x.TaxCaseId,
+                    TaxCaseLabel = _context.TaxCases
+                        .Where(tc => tc.Id == x.TaxCaseId && tc.TenantId == tenantId)
+                        .Select(tc => tc.Service.Name + " " + tc.TaxYear)
+                        .FirstOrDefault(),
                     Status = x.Status,
                     IssueDate = x.IssueDate,
                     DueDate = x.DueDate,
@@ -105,6 +110,11 @@ namespace TaxServices.Application.Services
                     .Select(client => client.Email)
                     .FirstOrDefault() ?? string.Empty,
                     InvoiceNumber = x.InvoiceNumber,
+                    TaxCaseId = x.TaxCaseId,
+                    TaxCaseLabel = _context.TaxCases
+                        .Where(tc => tc.Id == x.TaxCaseId && tc.TenantId == tenantId)
+                        .Select(tc => tc.Service.Name + " " + tc.TaxYear)
+                        .FirstOrDefault(),
                     Status = x.Status,
                     IssueDate = x.IssueDate,
                     DueDate = x.DueDate,
@@ -161,6 +171,11 @@ namespace TaxServices.Application.Services
                     .Select(client => client.Email)
                     .FirstOrDefault() ?? string.Empty,
                     InvoiceNumber = x.InvoiceNumber,
+                    TaxCaseId = x.TaxCaseId,
+                    TaxCaseLabel = _context.TaxCases
+                        .Where(tc => tc.Id == x.TaxCaseId && tc.TenantId == tenantId)
+                        .Select(tc => tc.Service.Name + " " + tc.TaxYear)
+                        .FirstOrDefault(),
                     Status = x.Status,
                     IssueDate = x.IssueDate,
                     DueDate = x.DueDate,
@@ -204,11 +219,14 @@ namespace TaxServices.Application.Services
 
             ValidateDates(request.IssueDate, request.DueDate);
 
+            await ValidateTaxCaseAsync(request.TaxCaseId, request.ClientId, tenantId, cancellationToken);
+
             var invoice = new Invoice
             {
                 Id = Guid.NewGuid(),
                 TenantId = tenantId,
                 ClientId = request.ClientId,
+                TaxCaseId = request.TaxCaseId,
                 InvoiceNumber = await GenerateInvoiceNumberAsync(
                     tenantId,
                     cancellationToken),
@@ -289,6 +307,9 @@ namespace TaxServices.Application.Services
                 request.IssueDate,
                 request.DueDate);
 
+            await ValidateTaxCaseAsync(request.TaxCaseId, invoice.ClientId, tenantId, cancellationToken);
+
+            invoice.TaxCaseId = request.TaxCaseId;
             invoice.IssueDate = request.IssueDate;
             invoice.DueDate = request.DueDate;
             invoice.TaxRate = request.TaxRate;
@@ -566,6 +587,11 @@ namespace TaxServices.Application.Services
                     .Select(client => client.Email)
                     .FirstOrDefault() ?? string.Empty,
                     InvoiceNumber = x.InvoiceNumber,
+                    TaxCaseId = x.TaxCaseId,
+                    TaxCaseLabel = _context.TaxCases
+                        .Where(tc => tc.Id == x.TaxCaseId && tc.TenantId == tenantId)
+                        .Select(tc => tc.Service.Name + " " + tc.TaxYear)
+                        .FirstOrDefault(),
                     Status = x.Status,
                     IssueDate = x.IssueDate,
                     DueDate = x.DueDate,
@@ -629,6 +655,11 @@ namespace TaxServices.Application.Services
                         .Select(client => client.Email)
                         .FirstOrDefault() ?? string.Empty,
                     InvoiceNumber = x.InvoiceNumber,
+                    TaxCaseId = x.TaxCaseId,
+                    TaxCaseLabel = _context.TaxCases
+                        .Where(tc => tc.Id == x.TaxCaseId && tc.TenantId == tenantId)
+                        .Select(tc => tc.Service.Name + " " + tc.TaxYear)
+                        .FirstOrDefault(),
                     Status = x.Status,
                     IssueDate = x.IssueDate,
                     DueDate = x.DueDate,
@@ -704,6 +735,33 @@ namespace TaxServices.Application.Services
             }
 
             return $"{prefix}{nextNumber:D5}";
+        }
+    
+
+        /// <summary>
+        /// An invoice bills a case of its own client, and not a cancelled one.
+        /// </summary>
+        private async Task ValidateTaxCaseAsync(
+            Guid? taxCaseId,
+            Guid clientId,
+            Guid tenantId,
+            CancellationToken cancellationToken)
+        {
+            if (!taxCaseId.HasValue)
+                return;
+
+            var taxCase = await _context.TaxCases
+                .AsNoTracking()
+                .Where(x => x.Id == taxCaseId.Value && x.TenantId == tenantId)
+                .Select(x => new { x.ClientId, x.Status })
+                .FirstOrDefaultAsync(cancellationToken)
+                ?? throw new KeyNotFoundException("Tax case not found.");
+
+            if (taxCase.ClientId != clientId)
+                throw new ArgumentException("The tax case belongs to another client.");
+
+            if (taxCase.Status == TaxServices.Domain.Cases.CaseStatus.Cancelled)
+                throw new InvalidOperationException("A cancelled tax case cannot be invoiced.");
         }
     }
 }

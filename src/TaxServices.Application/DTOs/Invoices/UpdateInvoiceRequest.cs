@@ -6,6 +6,8 @@ namespace TaxServices.Application.DTOs.Invoices
     public class UpdateInvoiceRequest
     {
         [Required]
+        public Guid? TaxCaseId { get; set; }
+
         public DateTime IssueDate { get; set; }
 
         [Required]

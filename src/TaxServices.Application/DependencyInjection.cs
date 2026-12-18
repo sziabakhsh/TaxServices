@@ -21,6 +21,7 @@ public static class DependencyInjection
         services.AddScoped<IDocumentService, DocumentService>();
         services.AddScoped<IDocumentRequestService, DocumentRequestService>();
         services.AddScoped<CaseNotifier>();
+        services.AddScoped<IBusinessService, BusinessService>();
         services.AddScoped<IDocumentSignatureService, DocumentSignatureService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IInvoiceService, InvoiceService>();

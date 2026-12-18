@@ -10,6 +10,11 @@ namespace TaxServices.Application.DTOs.Cases
 
         public Guid? EmployeeId { get; set; }
 
+        /// <summary>
+        /// The business of the client the case is for, if it is corporate work.
+        /// </summary>
+        public Guid? BusinessId { get; set; }
+
         [Range(2000, 2100)]
         public int TaxYear { get; set; }
 

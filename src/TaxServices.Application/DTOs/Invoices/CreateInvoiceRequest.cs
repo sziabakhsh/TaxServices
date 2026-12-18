@@ -8,6 +8,8 @@ namespace TaxServices.Application.DTOs.Invoices
         [Required]
         public Guid ClientId { get; set; }
 
+        public Guid? TaxCaseId { get; set; }
+
         [Required]
         public DateTime IssueDate { get; set; }
 

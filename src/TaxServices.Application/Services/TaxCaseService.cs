@@ -56,6 +56,7 @@ namespace TaxServices.Application.Services
                     (x.Client.FirstName + " " + x.Client.LastName)
                         .Contains(search) ||
                     x.Service.Name.Contains(search) ||
+                    (x.Business != null && x.Business.LegalName.Contains(search)) ||
                     x.Description.Contains(search) ||
                     (isTaxYear && x.TaxYear == taxYear));
             }
@@ -79,6 +80,8 @@ namespace TaxServices.Application.Services
                     ServiceId = x.ServiceId,
                     ServiceName = x.Service.Name,
                     EmployeeId = x.EmployeeId,
+                    BusinessId = x.BusinessId,
+                    BusinessName = x.Business != null ? x.Business.LegalName : null,
                     TaxYear = x.TaxYear,
                     Status = x.Status,
                     Description = x.Description,
@@ -115,6 +118,8 @@ namespace TaxServices.Application.Services
                     ServiceId = x.ServiceId,
                     ServiceName = x.Service.Name,
                     EmployeeId = x.EmployeeId,
+                    BusinessId = x.BusinessId,
+                    BusinessName = x.Business != null ? x.Business.LegalName : null,
                     TaxYear = x.TaxYear,
                     Status = x.Status,
                     Description = x.Description,
@@ -170,10 +175,16 @@ namespace TaxServices.Application.Services
                 }
             }
 
+            await EnsureBusinessOfClientAsync(
+                request.BusinessId,
+                request.ClientId,
+                cancellationToken);
+
             await EnsureNoDuplicateAsync(
                 excludeId: null,
                 request.ClientId,
                 request.ServiceId,
+                request.BusinessId,
                 request.TaxYear,
                 cancellationToken);
 
@@ -184,6 +195,7 @@ namespace TaxServices.Application.Services
                 ClientId = request.ClientId,
                 ServiceId = request.ServiceId,
                 EmployeeId = request.EmployeeId,
+                BusinessId = request.BusinessId,
                 TaxYear = request.TaxYear,
                 Status = CaseStatus.Draft,
                 Description = request.Description,
@@ -277,15 +289,25 @@ namespace TaxServices.Application.Services
                 }
             }
 
+            if (taxCase.BusinessId != request.BusinessId)
+            {
+                await EnsureBusinessOfClientAsync(
+                    request.BusinessId,
+                    taxCase.ClientId,
+                    cancellationToken);
+            }
+
             if (request.Status != CaseStatus.Cancelled &&
                 (taxCase.ServiceId != request.ServiceId ||
                  taxCase.TaxYear != request.TaxYear ||
+                 taxCase.BusinessId != request.BusinessId ||
                  taxCase.Status == CaseStatus.Cancelled))
             {
                 await EnsureNoDuplicateAsync(
                     excludeId: taxCase.Id,
                     taxCase.ClientId,
                     request.ServiceId,
+                    request.BusinessId,
                     request.TaxYear,
                     cancellationToken);
             }
@@ -307,6 +329,7 @@ namespace TaxServices.Application.Services
 
             taxCase.ServiceId = request.ServiceId;
             taxCase.EmployeeId = request.EmployeeId;
+            taxCase.BusinessId = request.BusinessId;
             taxCase.TaxYear = request.TaxYear;
             taxCase.Status = request.Status;
             taxCase.Description = request.Description;
@@ -367,6 +390,8 @@ namespace TaxServices.Application.Services
                     ServiceId = x.ServiceId,
                     ServiceName = x.Service.Name,
                     EmployeeId = x.EmployeeId,
+                    BusinessId = x.BusinessId,
+                    BusinessName = x.Business != null ? x.Business.LegalName : null,
                     TaxYear = x.TaxYear,
                     Status = x.Status,
                     Description = x.Description,
@@ -397,6 +422,8 @@ namespace TaxServices.Application.Services
                     ServiceId = x.ServiceId,
                     ServiceName = x.Service.Name,
                     EmployeeId = x.EmployeeId,
+                    BusinessId = x.BusinessId,
+                    BusinessName = x.Business != null ? x.Business.LegalName : null,
                     TaxYear = x.TaxYear,
                     Status = x.Status,
                     Description = x.Description,
@@ -427,6 +454,8 @@ namespace TaxServices.Application.Services
                     ServiceId = x.ServiceId,
                     ServiceName = x.Service.Name,
                     EmployeeId = x.EmployeeId,
+                    BusinessId = x.BusinessId,
+                    BusinessName = x.Business != null ? x.Business.LegalName : null,
                     TaxYear = x.TaxYear,
                     Status = x.Status,
                     Description = x.Description,
@@ -438,13 +467,40 @@ namespace TaxServices.Application.Services
     
 
         /// <summary>
-        /// One client has one live case per service and tax year; a cancelled
-        /// case does not count.
+        /// A case can be the work of a business only while the client is linked to it.
+        /// </summary>
+        private async Task EnsureBusinessOfClientAsync(
+            Guid? businessId,
+            Guid clientId,
+            CancellationToken cancellationToken)
+        {
+            if (!businessId.HasValue)
+                return;
+
+            var tenantId = _tenantContext.TenantId;
+
+            var linked = await _context.ClientBusinessRelationships
+                .AsNoTracking()
+                .AnyAsync(
+                    r => r.TenantId == tenantId &&
+                         r.ClientId == clientId &&
+                         r.BusinessId == businessId.Value &&
+                         r.EndDate == null,
+                    cancellationToken);
+
+            if (!linked)
+                throw new ArgumentException("The business is not linked to this client.");
+        }
+
+        /// <summary>
+        /// One client has one live case per service, business (or none) and
+        /// tax year; a cancelled case does not count.
         /// </summary>
         private async Task EnsureNoDuplicateAsync(
             Guid? excludeId,
             Guid clientId,
             Guid serviceId,
+            Guid? businessId,
             int taxYear,
             CancellationToken cancellationToken)
         {
@@ -457,6 +513,7 @@ namespace TaxServices.Application.Services
                         x.TenantId == tenantId &&
                         x.ClientId == clientId &&
                         x.ServiceId == serviceId &&
+                        x.BusinessId == businessId &&
                         x.TaxYear == taxYear &&
                         x.Status != CaseStatus.Cancelled &&
                         (excludeId == null || x.Id != excludeId),
@@ -465,7 +522,7 @@ namespace TaxServices.Application.Services
             if (exists)
             {
                 throw new InvalidOperationException(
-                    "This client already has a tax case for this service and tax year.");
+                    "This client already has a tax case for this service, business and tax year.");
             }
         }
     }

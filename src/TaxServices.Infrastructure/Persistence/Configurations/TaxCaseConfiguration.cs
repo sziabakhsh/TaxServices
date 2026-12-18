@@ -30,6 +30,11 @@ namespace TaxServices.Infrastructure.Persistence.Configurations
                 .HasForeignKey(x => x.ClientId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            builder.HasOne(x => x.Business)
+                .WithMany()
+                .HasForeignKey(x => x.BusinessId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             builder.HasOne(x => x.Employee)
                 .WithMany(x => x.TaxCases)
                 .HasForeignKey(x => x.EmployeeId)

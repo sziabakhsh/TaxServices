@@ -205,6 +205,9 @@ namespace TaxServices.Infrastructure.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("BusinessId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid>("ClientId")
                         .HasColumnType("uniqueidentifier");
 
@@ -235,6 +238,8 @@ namespace TaxServices.Infrastructure.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BusinessId");
 
                     b.HasIndex("ClientId");
 
@@ -748,6 +753,9 @@ namespace TaxServices.Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<Guid?>("TaxCaseId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<decimal>("TaxRate")
                         .HasPrecision(5, 2)
                         .HasColumnType("decimal(5,2)");
@@ -762,6 +770,8 @@ namespace TaxServices.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ClientId");
+
+                    b.HasIndex("TaxCaseId");
 
                     b.HasIndex("TenantId", "ClientId");
 
@@ -1109,6 +1119,11 @@ namespace TaxServices.Infrastructure.Migrations
 
             modelBuilder.Entity("TaxServices.Domain.Cases.TaxCase", b =>
                 {
+                    b.HasOne("TaxServices.Domain.Clients.Business", "Business")
+                        .WithMany()
+                        .HasForeignKey("BusinessId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("TaxServices.Domain.Clients.Client", "Client")
                         .WithMany("TaxCases")
                         .HasForeignKey("ClientId")
@@ -1125,6 +1140,8 @@ namespace TaxServices.Infrastructure.Migrations
                         .HasForeignKey("ServiceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Business");
 
                     b.Navigation("Client");
 
@@ -1236,6 +1253,11 @@ namespace TaxServices.Infrastructure.Migrations
                         .HasForeignKey("ClientId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("TaxServices.Domain.Cases.TaxCase", null)
+                        .WithMany()
+                        .HasForeignKey("TaxCaseId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Client");
                 });

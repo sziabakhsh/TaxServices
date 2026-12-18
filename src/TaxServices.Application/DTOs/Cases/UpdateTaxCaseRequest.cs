@@ -9,6 +9,8 @@ namespace TaxServices.Application.DTOs.Cases
 
         public Guid? EmployeeId { get; set; }
 
+        public Guid? BusinessId { get; set; }
+
         [Range(2000, 2100)]
         public int TaxYear { get; set; }
 

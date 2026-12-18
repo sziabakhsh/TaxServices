@@ -16,6 +16,10 @@ namespace TaxServices.Application.DTOs.Cases
 
         public Guid? EmployeeId { get; set; }
 
+        public Guid? BusinessId { get; set; }
+
+        public string? BusinessName { get; set; }
+
         public int TaxYear { get; set; }
 
         public CaseStatus Status { get; set; }

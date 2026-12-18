@@ -9,6 +9,13 @@ namespace TaxServices.Application.DTOs.Invoices
 
         public Guid ClientId { get; set; }
 
+        public Guid? TaxCaseId { get; set; }
+
+        /// <summary>
+        /// The service and year of the billed case, such as "Personal tax return 2025".
+        /// </summary>
+        public string? TaxCaseLabel { get; set; }
+
         public string ClientName { get; set; } = string.Empty;
 
         public string ClientEmail { get; set; } = string.Empty;

@@ -32,6 +32,13 @@ namespace TaxServices.Infrastructure.Persistence.Configurations
                 .HasForeignKey(i => i.ClientId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            builder.HasOne<TaxServices.Domain.Cases.TaxCase>()
+                .WithMany()
+                .HasForeignKey(i => i.TaxCaseId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasIndex(i => i.TaxCaseId);
+
             builder.HasMany(i => i.Items)
                 .WithOne(ii => ii.Invoice)
                 .HasForeignKey(ii => ii.InvoiceId)

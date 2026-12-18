@@ -8,6 +8,11 @@ namespace TaxServices.Domain.Invoices
     {
         public Guid ClientId { get; set; }
 
+        /// <summary>
+        /// The tax case the invoice bills, if any.
+        /// </summary>
+        public Guid? TaxCaseId { get; set; }
+
         public string InvoiceNumber { get; set; } = string.Empty;
 
         public InvoiceStatus Status { get; set; } = InvoiceStatus.Draft;
