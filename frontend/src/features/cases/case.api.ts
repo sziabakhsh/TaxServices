@@ -2,6 +2,7 @@ import { api } from '../../services/http/api'
 
 import type {
   CreateTaxCaseRequest,
+  CreateMyTaxCaseRequest,
   UpdateTaxCaseRequest,
   PagedTaxCases,
   TaxCase,
@@ -13,6 +14,17 @@ export async function createTaxCase(
 ): Promise<TaxCase> {
   const response = await api.post<TaxCase>(
     '/TaxCases',
+    request
+  )
+
+  return response.data
+}
+
+export async function createMyTaxCase(
+  request: CreateMyTaxCaseRequest
+): Promise<TaxCase> {
+  const response = await api.post<TaxCase>(
+    '/TaxCases/me',
     request
   )
 

@@ -299,3 +299,80 @@
     padding: 18px;
   }
 }
+
+/* Request a new service */
+
+.cases-page__intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 14px 0 32px;
+}
+
+.cases-page__intro .cases-page__description {
+  margin: 0;
+}
+
+.cases-page__request {
+  margin-bottom: 32px;
+  padding: 26px;
+  background: #ffffff;
+  border: 1px solid #e6eaf0;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+.cases-page__request-title {
+  margin: 0 0 6px;
+  color: #172033;
+  font-size: 1.35rem;
+}
+
+.cases-page__request-text {
+  margin: 0 0 20px;
+  color: #687386;
+  line-height: 1.6;
+}
+
+.cases-page__request-error {
+  margin-bottom: 16px;
+  padding: 0.75rem 1rem;
+  border: 1px solid #fecaca;
+  border-radius: 0.75rem;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 0.875rem;
+}
+
+.cases-page__request-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cases-page__request-wide {
+  grid-column: 1 / -1;
+}
+
+.cases-page__request-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+@media (max-width: 640px) {
+  .cases-page__request {
+    padding: 16px;
+  }
+
+  .cases-page__request-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cases-page__request-actions {
+    flex-direction: column-reverse;
+  }
+}

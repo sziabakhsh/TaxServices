@@ -8,6 +8,7 @@ import {
   addClientBusiness,
   endClientBusiness,
   getClientBusinesses,
+  getMyBusinesses,
   updateClientBusiness,
 } from './business.api'
 import type {
@@ -77,5 +78,13 @@ export function useEndClientBusiness() {
       queryClient.invalidateQueries({
         queryKey: ['client-businesses', variables.clientId],
       }),
+  })
+}
+
+export function useMyBusinesses(enabled = true) {
+  return useQuery<ClientBusiness[]>({
+    queryKey: ['businesses', 'me'],
+    queryFn: getMyBusinesses,
+    enabled,
   })
 }

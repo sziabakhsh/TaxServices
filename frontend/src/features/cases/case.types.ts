@@ -69,6 +69,14 @@ export interface CreateTaxCaseRequest {
   description: string
 }
 
+/** A client asks for a service from the portal. */
+export interface CreateMyTaxCaseRequest {
+  serviceId: string
+  businessId?: string | null
+  taxYear: number
+  description?: string
+}
+
 export interface UpdateTaxCaseRequest {
   serviceId: string
   employeeId?: string | null

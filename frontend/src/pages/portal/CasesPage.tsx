@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { CaseStatus } from '../../features/cases/case.types'
 import { useMyTaxCases } from '../../features/cases/useMyTaxCases'
+import RequestServiceForm from './RequestServiceForm'
 
 import '@theme/pages/portal/CasesPage.css'
 
@@ -62,6 +64,8 @@ export default function CasesPage() {
     isError,
   } = useMyTaxCases()
 
+  const [requesting, setRequesting] = useState(false)
+
   if (isLoading) {
     return (
       <section className="cases-page">
@@ -108,9 +112,27 @@ export default function CasesPage() {
           Tax Cases
         </h1>
 
-        <p className="cases-page__description">
-          Review your current and previous tax service cases.
-        </p>
+        <div className="cases-page__intro">
+          <p className="cases-page__description">
+            Review your current and previous tax service cases.
+          </p>
+
+          {!requesting && (
+            <button
+              type="button"
+              className="brand-button"
+              onClick={() => setRequesting(true)}
+            >
+              Request a new service
+            </button>
+          )}
+        </div>
+
+        {requesting && (
+          <RequestServiceForm
+            onDone={() => setRequesting(false)}
+          />
+        )}
 
         {sortedCases.length === 0 ? (
           <div className="cases-page__empty">
@@ -120,7 +142,8 @@ export default function CasesPage() {
 
             <p className="cases-page__empty-text">
               You don't currently have any tax cases associated
-              with your account.
+              with your account. Use "Request a new service" to
+              tell us what you need.
             </p>
           </div>
         ) : (

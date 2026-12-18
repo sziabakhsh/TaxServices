@@ -47,3 +47,12 @@ export async function endClientBusiness(
 ): Promise<void> {
   await api.post(`/clients/${clientId}/businesses/${businessId}/end`)
 }
+
+/** The signed-in client's own businesses. */
+export async function getMyBusinesses(): Promise<ClientBusiness[]> {
+  const response = await api.get<ClientBusiness[]>(
+    '/clients/me/businesses'
+  )
+
+  return response.data
+}
