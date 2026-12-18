@@ -10,11 +10,14 @@ namespace TaxServices.Application.Services
     {
         private readonly ITaxServicesDbContext _context;
         private readonly ITenantContext _tenantContext;
+        private readonly CaseNotifier _caseNotifier;
 
         public DocumentRequestService(
             ITaxServicesDbContext context,
-            ITenantContext tenantContext)
+            ITenantContext tenantContext,
+            CaseNotifier caseNotifier)
         {
+            _caseNotifier = caseNotifier;
             _context = context;
             _tenantContext = tenantContext;
         }
@@ -87,7 +90,9 @@ namespace TaxServices.Application.Services
             _context.DocumentRequests.Add(documentRequest);
             await _context.SaveChangesAsync(cancellationToken);
 
-            await CaseProgress.RefreshCaseAsync(_context, taxCase.Id, tenantId, cancellationToken);
+            var changedCase = await CaseProgress.RefreshCaseAsync(_context, taxCase.Id, tenantId, cancellationToken);
+            if (changedCase != null)
+                await _caseNotifier.CaseStatusChangedAsync(changedCase, cancellationToken);
             await _context.SaveChangesAsync(cancellationToken);
 
             return (await LoadAsync(taxCase.Id, clientView: false, cancellationToken))
@@ -109,7 +114,9 @@ namespace TaxServices.Application.Services
             documentRequest.Status = DocumentRequestStatus.Cancelled;
             await _context.SaveChangesAsync(cancellationToken);
 
-            await CaseProgress.RefreshCaseAsync(_context, documentRequest.TaxCaseId, tenantId, cancellationToken);
+            var changedCase = await CaseProgress.RefreshCaseAsync(_context, documentRequest.TaxCaseId, tenantId, cancellationToken);
+            if (changedCase != null)
+                await _caseNotifier.CaseStatusChangedAsync(changedCase, cancellationToken);
             await _context.SaveChangesAsync(cancellationToken);
 
             return (await LoadAsync(documentRequest.TaxCaseId, clientView: false, cancellationToken))

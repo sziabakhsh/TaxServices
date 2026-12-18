@@ -11,9 +11,11 @@ namespace TaxServices.Application.Services
     {
         private readonly ITaxServicesDbContext _context;
         private readonly ITenantContext _tenantContext;
+        private readonly CaseNotifier _caseNotifier;
 
-        public TaxCaseService(ITaxServicesDbContext context, ITenantContext tenantContext)
+        public TaxCaseService(ITaxServicesDbContext context, ITenantContext tenantContext, CaseNotifier caseNotifier)
         {
+            _caseNotifier = caseNotifier;
             _context = context;
             _tenantContext = tenantContext;
         }
@@ -301,6 +303,8 @@ namespace TaxServices.Application.Services
                     document.TaxYear = request.TaxYear;
             }
 
+            var statusChanged = taxCase.Status != request.Status;
+
             taxCase.ServiceId = request.ServiceId;
             taxCase.EmployeeId = request.EmployeeId;
             taxCase.TaxYear = request.TaxYear;
@@ -316,6 +320,9 @@ namespace TaxServices.Application.Services
             {
                 taxCase.ClosedAt = null;
             }
+
+            if (statusChanged)
+                await _caseNotifier.CaseStatusChangedAsync(taxCase, cancellationToken);
 
             await _context.SaveChangesAsync(
                 cancellationToken);

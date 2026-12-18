@@ -37,6 +37,7 @@ public sealed class WorkflowTestContext : IDisposable
 
         Tenant = new FixedTenantContext(TenantId);
         Notifications = new NotificationService(Db);
+        Notifier = new CaseNotifier(Db, Notifications);
 
         Documents = new DocumentService(
             Db,
@@ -48,10 +49,11 @@ public sealed class WorkflowTestContext : IDisposable
                 MaxFileSizeBytes = 10 * 1024 * 1024,
                 AllowedExtensions = [".pdf"],
                 AllowedContentTypes = ["application/pdf"]
-            })));
+            })),
+            Notifier);
 
-        Cases = new TaxCaseService(Db, Tenant);
-        Requests = new DocumentRequestService(Db, Tenant);
+        Cases = new TaxCaseService(Db, Tenant, Notifier);
+        Requests = new DocumentRequestService(Db, Tenant, Notifier);
     }
 
     public Guid TenantId { get; } = Guid.NewGuid();
@@ -61,6 +63,8 @@ public sealed class WorkflowTestContext : IDisposable
     public ITenantContext Tenant { get; }
 
     public NotificationService Notifications { get; }
+
+    public CaseNotifier Notifier { get; }
 
     public DocumentService Documents { get; }
 

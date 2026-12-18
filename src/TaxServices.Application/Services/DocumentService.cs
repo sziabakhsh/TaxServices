@@ -15,14 +15,17 @@ namespace TaxServices.Application.Services
         private readonly ITenantContext _tenantContext;
         private readonly IFileEncryptionService _fileEncryptionService;
         private readonly FileUploadValidator _fileUploadValidator;
+        private readonly CaseNotifier _caseNotifier;
 
         public DocumentService(
             ITaxServicesDbContext context,
             IFileStorageService fileStorageService,
             ITenantContext tenantContext,
             IFileEncryptionService fileEncryptionService,
-            FileUploadValidator fileUploadValidator)
+            FileUploadValidator fileUploadValidator,
+            CaseNotifier caseNotifier)
         {
+            _caseNotifier = caseNotifier;
             _context = context;
             _fileStorageService = fileStorageService;
             _tenantContext = tenantContext;
@@ -151,6 +154,9 @@ namespace TaxServices.Application.Services
 
             _context.Documents.Add(document);
 
+            if (isClientUpload)
+                await _caseNotifier.ClientUploadedAsync(document, cancellationToken);
+
             await _context.SaveChangesAsync(cancellationToken);
 
             if (documentRequest != null && document.TaxCaseId.HasValue)
@@ -158,7 +164,9 @@ namespace TaxServices.Application.Services
                 await CaseProgress.RefreshRequestAsync(_context, documentRequest, cancellationToken);
                 await _context.SaveChangesAsync(cancellationToken);
 
-                await CaseProgress.RefreshCaseAsync(_context, document.TaxCaseId.Value, document.TenantId, cancellationToken);
+                var changedCase = await CaseProgress.RefreshCaseAsync(_context, document.TaxCaseId.Value, document.TenantId, cancellationToken);
+                if (changedCase != null)
+                    await _caseNotifier.CaseStatusChangedAsync(changedCase, cancellationToken);
                 await _context.SaveChangesAsync(cancellationToken);
             }
 
@@ -428,7 +436,9 @@ namespace TaxServices.Application.Services
             await CaseProgress.RefreshRequestAsync(_context, documentRequest, cancellationToken);
             await _context.SaveChangesAsync(cancellationToken);
 
-            await CaseProgress.RefreshCaseAsync(_context, documentRequest.TaxCaseId, documentRequest.TenantId, cancellationToken);
+            var changedCase = await CaseProgress.RefreshCaseAsync(_context, documentRequest.TaxCaseId, documentRequest.TenantId, cancellationToken);
+            if (changedCase != null)
+                await _caseNotifier.CaseStatusChangedAsync(changedCase, cancellationToken);
             await _context.SaveChangesAsync(cancellationToken);
         }
 
@@ -533,6 +543,9 @@ namespace TaxServices.Application.Services
             document.ReviewNote = note;
             document.ReviewedAt = DateTime.UtcNow;
 
+            if (!request.Accepted)
+                await _caseNotifier.DocumentRejectedAsync(document, cancellationToken);
+
             await _context.SaveChangesAsync(cancellationToken);
 
             if (document.DocumentRequestId.HasValue)
@@ -543,7 +556,9 @@ namespace TaxServices.Application.Services
                 await CaseProgress.RefreshRequestAsync(_context, documentRequest, cancellationToken);
                 await _context.SaveChangesAsync(cancellationToken);
 
-                await CaseProgress.RefreshCaseAsync(_context, documentRequest.TaxCaseId, tenantId, cancellationToken);
+                var changedCase = await CaseProgress.RefreshCaseAsync(_context, documentRequest.TaxCaseId, tenantId, cancellationToken);
+                if (changedCase != null)
+                    await _caseNotifier.CaseStatusChangedAsync(changedCase, cancellationToken);
                 await _context.SaveChangesAsync(cancellationToken);
             }
 
