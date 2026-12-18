@@ -77,6 +77,23 @@ namespace TaxServices.Api.Controllers
             return Ok(taxCases);
         }
 
+        [HttpPost("me")]
+        [Authorize(Roles = "Client")]
+        public async Task<ActionResult<TaxCaseResponse>> CreateMine(CreateMyTaxCaseRequest request, CancellationToken cancellationToken)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrWhiteSpace(userId))
+                return Unauthorized();
+
+            var taxCase = await _taxCaseService.CreateMineAsync(userId, request, cancellationToken);
+
+            return CreatedAtAction(
+                nameof(GetMineById),
+                new { id = taxCase.Id },
+                taxCase);
+        }
+
         [HttpGet("me/{id:guid}")]
         [Authorize(Roles = "Client")]
         public async Task<ActionResult<TaxCaseResponse>> GetMineById(Guid id, CancellationToken cancellationToken)

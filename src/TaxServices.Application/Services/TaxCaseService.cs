@@ -357,6 +357,81 @@ namespace TaxServices.Application.Services
                        "Unable to load the updated tax case.");
         }
 
+        public async Task<TaxCaseResponse> CreateMineAsync(string userId, CreateMyTaxCaseRequest request, CancellationToken cancellationToken = default)
+        {
+            var tenantId = _tenantContext.TenantId;
+
+            var client = await _context.Clients
+                .AsNoTracking()
+                .Where(c =>
+                    c.UserId == userId &&
+                    c.TenantId == tenantId)
+                .Select(c => new { c.Id, c.IsActive })
+                .FirstOrDefaultAsync(cancellationToken)
+                ?? throw new KeyNotFoundException("Client profile not found.");
+
+            if (!client.IsActive)
+                throw new InvalidOperationException(
+                    "Your client account is inactive. Please contact us.");
+
+            if (request.TaxYear > DateTime.UtcNow.Year)
+                throw new ArgumentException(
+                    "The tax year cannot be in the future.");
+
+            var serviceExists = await _context.Services
+                .AnyAsync(
+                    x =>
+                        x.Id == request.ServiceId &&
+                        x.TenantId == tenantId &&
+                        x.IsActive,
+                    cancellationToken);
+
+            if (!serviceExists)
+                throw new KeyNotFoundException(
+                    "Active service not found.");
+
+            await EnsureBusinessOfClientAsync(
+                request.BusinessId,
+                client.Id,
+                cancellationToken);
+
+            await EnsureNoDuplicateAsync(
+                excludeId: null,
+                client.Id,
+                request.ServiceId,
+                request.BusinessId,
+                request.TaxYear,
+                cancellationToken);
+
+            var description = request.Description?.Trim();
+
+            // Open, not Draft: the client sees the request at once and staff
+            // find it unassigned in their case list.
+            var taxCase = new TaxCase
+            {
+                Id = Guid.NewGuid(),
+                TenantId = tenantId,
+                ClientId = client.Id,
+                ServiceId = request.ServiceId,
+                EmployeeId = null,
+                BusinessId = request.BusinessId,
+                TaxYear = request.TaxYear,
+                Status = CaseStatus.Open,
+                Description = string.IsNullOrWhiteSpace(description)
+                    ? "Requested by the client from the portal."
+                    : description,
+                OpenedAt = DateTime.UtcNow
+            };
+
+            _context.TaxCases.Add(taxCase);
+
+            await _context.SaveChangesAsync(cancellationToken);
+
+            return await GetMineByIdAsync(userId, taxCase.Id, cancellationToken)
+                   ?? throw new InvalidOperationException(
+                       "Unable to load the created tax case.");
+        }
+
         public async Task<IEnumerable<TaxCaseResponse>> GetMineAsync(string userId, CancellationToken cancellationToken = default)
         {
             var tenantId = _tenantContext.TenantId;
