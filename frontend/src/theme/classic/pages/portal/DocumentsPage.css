@@ -528,3 +528,32 @@
     padding: 20px 16px;
   }
 }
+/* Category, review and hint */
+
+.documents-page__hint {
+  margin: 0;
+  color: #687386;
+  font-size: 0.85rem;
+}
+
+.documents-page__review {
+  font-weight: 600;
+}
+
+.documents-page__review--pending {
+  color: #a96d0b;
+}
+
+.documents-page__review--accepted {
+  color: #16794b;
+}
+
+.documents-page__review--rejected {
+  color: #b42318;
+}
+
+.documents-page__review-note {
+  margin-top: 6px;
+  color: #b42318;
+  font-size: 0.85rem;
+}

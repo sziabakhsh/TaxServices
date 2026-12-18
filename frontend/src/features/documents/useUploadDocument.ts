@@ -9,10 +9,22 @@ export function useUploadDocument() {
     mutationFn: (request: UploadDocumentRequest) =>
       uploadDocument(request),
     onSuccess: () => {
-    queryClient.invalidateQueries({
+      queryClient.invalidateQueries({
         queryKey: ['documents'],
-    })
+      })
+
+      // An answered checklist line can move the case.
+      queryClient.invalidateQueries({
+        queryKey: ['my-document-requests'],
+      })
+
+      queryClient.invalidateQueries({
+        queryKey: ['tax-cases', 'me'],
+      })
+
+      queryClient.invalidateQueries({
+        queryKey: ['tax-case', 'me'],
+      })
     },
   })
 }
-

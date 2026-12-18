@@ -1,7 +1,19 @@
 import { FormEvent, useState } from 'react'
 import { useMyClientProfile } from '../../features/clients/useMyClientProfile'
-import { CaseStatus } from '../../features/cases/case.types'
+import {
+  CaseStatus,
+  caseAcceptsClientDocuments,
+} from '../../features/cases/case.types'
 import { useMyTaxCases } from '../../features/cases/useMyTaxCases'
+import {
+  DocumentCategory,
+  DocumentReviewStatus,
+  DocumentSource,
+  clientDocumentCategories,
+  documentCategoryLabels,
+  documentReviewStatusLabels,
+} from '../../features/documents/documents.types'
+import { apiErrorMessage } from '../../services/http/apiError'
 import { useMyDocuments } from '../../features/documents/useMyDocuments'
 import { useUploadDocument } from '../../features/documents/useUploadDocument'
 import { useDownloadDocument } from '../../features/documents/useDownloadDocument'
@@ -94,6 +106,17 @@ export default function DocumentsPage() {
 
   const [file, setFile] = useState<File | null>(null)
   const [taxCaseId, setTaxCaseId] = useState('')
+  const [category, setCategory] = useState<DocumentCategory>(
+    DocumentCategory.Other
+  )
+  const [taxYear, setTaxYear] = useState<number>(
+    new Date().getFullYear() - 1
+  )
+
+  // Files go only to cases that are being worked on.
+  const openTaxCases = taxCases?.filter((taxCase) =>
+    caseAcceptsClientDocuments(taxCase.status)
+  )
   const [downloadingDocumentId, setDownloadingDocumentId] =
     useState<string | null>(null)
 
@@ -107,11 +130,15 @@ export default function DocumentsPage() {
     try {
       await uploadDocument.mutateAsync({
         taxCaseId: taxCaseId || null,
+        category,
+        // A file in a case takes the year of the case.
+        taxYear: taxCaseId ? null : taxYear,
         file,
       })
 
       setFile(null)
       setTaxCaseId('')
+      setCategory(DocumentCategory.Other)
     } catch {
       // Error is handled by the mutation state.
     }
@@ -232,18 +259,76 @@ export default function DocumentsPage() {
                     General document — no tax case
                   </option>
 
-                  {taxCases?.map((taxCase) => (
+                  {openTaxCases?.map((taxCase) => (
                     <option
                       key={taxCase.id}
                       value={taxCase.id}
                     >
-                      {taxCase.serviceName} — {taxCase.taxYear} —{' '}
+                      {taxCase.serviceName}
+                      {taxCase.businessName
+                        ? ` (${taxCase.businessName})`
+                        : ''}{' '}
+                      — {taxCase.taxYear} —{' '}
                       {getCaseStatusLabel(taxCase.status)}
                     </option>
                   ))}
                 </select>
               )}
             </div>
+
+            <div className="documents-page__field">
+              <label
+                className="documents-page__label"
+                htmlFor="document-category"
+              >
+                What is it?
+              </label>
+
+              <select
+                id="document-category"
+                className="documents-page__input"
+                value={category}
+                onChange={(event) =>
+                  setCategory(
+                    Number(event.target.value) as DocumentCategory
+                  )
+                }
+              >
+                {clientDocumentCategories.map((value) => (
+                  <option key={value} value={value}>
+                    {documentCategoryLabels[value]}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {!taxCaseId && (
+              <div className="documents-page__field">
+                <label
+                  className="documents-page__label"
+                  htmlFor="document-tax-year"
+                >
+                  Tax year
+                </label>
+
+                <input
+                  id="document-tax-year"
+                  className="documents-page__input"
+                  type="number"
+                  min={2000}
+                  max={2100}
+                  value={taxYear}
+                  onChange={(event) =>
+                    setTaxYear(Number(event.target.value))
+                  }
+                />
+              </div>
+            )}
+
+            <p className="documents-page__hint">
+              If we asked you for a specific document, upload it from
+              the list in its tax case so it reaches the right request.
+            </p>
 
             {file && (
               <div className="documents-page__selected-file">
@@ -259,9 +344,10 @@ export default function DocumentsPage() {
 
             {uploadDocument.isError && (
               <div className="documents-page__message documents-page__message--error">
-                {uploadDocument.error instanceof Error
-                  ? uploadDocument.error.message
-                  : 'We could not upload your document.'}
+                {apiErrorMessage(
+                  uploadDocument.error,
+                  'We could not upload your document.'
+                )}
               </div>
             )}
 
@@ -271,7 +357,8 @@ export default function DocumentsPage() {
               disabled={
                 !file ||
                 uploadDocument.isPending ||
-                areTaxCasesLoading
+                areTaxCasesLoading ||
+                (!taxCaseId && (taxYear < 2000 || taxYear > 2100))
               }
             >
               {uploadDocument.isPending
@@ -288,7 +375,7 @@ export default function DocumentsPage() {
             </h2>
 
             <p className="documents-page__list-description">
-              Documents you have uploaded to your account.
+              Documents you sent us and documents we shared with you.
             </p>
           </div>
 
@@ -335,6 +422,39 @@ export default function DocumentsPage() {
                         {document.fileName}
                       </div>
 
+                      <div className="documents-page__document-details">
+                        <span>
+                          {documentCategoryLabels[document.category] ??
+                            'Other'}
+                        </span>
+
+                        {document.source === DocumentSource.Staff ? (
+                          <span>Shared by your accountant</span>
+                        ) : (
+                          <span
+                            className={`documents-page__review documents-page__review--${
+                              DocumentReviewStatus[document.reviewStatus]?.toLowerCase() ?? 'pending'
+                            }`}
+                          >
+                            {documentReviewStatusLabels[
+                              document.reviewStatus
+                            ]}
+                          </span>
+                        )}
+
+                        {document.documentRequestTitle && (
+                          <span>For: {document.documentRequestTitle}</span>
+                        )}
+                      </div>
+
+                      {document.reviewStatus ===
+                        DocumentReviewStatus.Rejected &&
+                        document.reviewNote && (
+                          <div className="documents-page__review-note">
+                            Please send it again: {document.reviewNote}
+                          </div>
+                        )}
+
                       {document.taxCaseId ? (
                         <>
                           <div className="documents-page__document-service">
@@ -365,6 +485,9 @@ export default function DocumentsPage() {
                       ) : (
                         <div className="documents-page__document-service">
                           General Document
+                          {document.taxYear
+                            ? ` — Tax Year ${document.taxYear}`
+                            : ''}
                         </div>
                       )}
 

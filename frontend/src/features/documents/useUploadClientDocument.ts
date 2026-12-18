@@ -1,42 +1,26 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { uploadClientDocument } from './documents.api'
-
-type UploadClientDocumentRequest = {
-  clientId: string
-  file: File
-  taxCaseId?: string
-}
+import type { StaffUploadDocumentRequest } from './documents.types'
 
 export function useUploadClientDocument() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({
-      clientId,
-      file,
-      taxCaseId,
-    }: UploadClientDocumentRequest) =>
-      uploadClientDocument(
-        clientId,
-        file,
-        taxCaseId
-      ),
+    mutationFn: (request: StaffUploadDocumentRequest) =>
+      uploadClientDocument(request),
 
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
-        queryKey: [
-          'documents',
-          'client',
-          variables.clientId,
-        ],
+        queryKey: ['documents'],
       })
 
       if (variables.taxCaseId) {
         queryClient.invalidateQueries({
-          queryKey: [
-            'tax-case-documents',
-            variables.taxCaseId,
-          ],
+          queryKey: ['tax-case-documents', variables.taxCaseId],
+        })
+
+        queryClient.invalidateQueries({
+          queryKey: ['document-requests', variables.taxCaseId],
         })
       }
     },

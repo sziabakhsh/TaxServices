@@ -258,3 +258,108 @@
     padding: 18px;
   }
 }
+/* Documents we need (checklist) */
+
+.case-details__checklist {
+  display: block;
+  margin-top: 24px;
+}
+
+.case-details__checklist-header {
+  margin-bottom: 16px;
+}
+
+.case-details__checklist-title {
+  margin: 0 0 6px;
+  color: #172033;
+  font-size: 1.25rem;
+}
+
+.case-details__checklist-summary {
+  margin: 0;
+  color: #687386;
+}
+
+.case-details__checklist-list,
+.case-details__checklist-files {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-details__checklist-item {
+  padding: 16px 0;
+  border-top: 1px solid #e6eaf0;
+}
+
+.case-details__checklist-line {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.case-details__checklist-name {
+  color: #172033;
+}
+
+.case-details__checklist-note {
+  margin: 4px 0 0;
+  color: #687386;
+  font-size: 0.9rem;
+}
+
+.case-details__checklist-status {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f1f3f6;
+  color: #4a5568;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.case-details__checklist-item--open .case-details__checklist-status {
+  background: #fff4df;
+  color: #a96d0b;
+}
+
+.case-details__checklist-item--fulfilled .case-details__checklist-status {
+  background: #e7f6ee;
+  color: #16794b;
+}
+
+.case-details__checklist-files {
+  margin-top: 8px;
+  color: #687386;
+  font-size: 0.85rem;
+}
+
+.case-details__checklist-rejected {
+  margin: 8px 0 0;
+  color: #b42318;
+  font-size: 0.9rem;
+}
+
+.case-details__checklist-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.case-details__checklist-button {
+  padding: 8px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #087fc9;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.case-details__checklist-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

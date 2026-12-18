@@ -1,7 +1,12 @@
 import { Link, useParams } from 'react-router-dom'
 
-import { CaseStatus } from '../../features/cases/case.types'
+import {
+  CaseStatus,
+  caseAcceptsClientDocuments,
+} from '../../features/cases/case.types'
 import { useMyTaxCase } from '../../features/cases/useMyTaxCases'
+
+import CaseDocumentChecklist from './CaseDocumentChecklist'
 
 import '@theme/pages/portal/CaseDetailsPage.css'
 
@@ -140,6 +145,18 @@ export default function CaseDetailsPage() {
             </strong>
           </div>
 
+          {taxCase.businessName && (
+            <div className="case-details__field case-details__field--wide">
+              <span className="case-details__label">
+                Business
+              </span>
+
+              <strong className="case-details__value">
+                {taxCase.businessName}
+              </strong>
+            </div>
+          )}
+
           <div className="case-details__field">
             <span className="case-details__label">
               Tax Year
@@ -197,6 +214,13 @@ export default function CaseDetailsPage() {
             </p>
           </div>
         </div>
+
+        <CaseDocumentChecklist
+          taxCaseId={taxCase.id}
+          acceptsDocuments={caseAcceptsClientDocuments(
+            taxCase.status
+          )}
+        />
       </div>
     </section>
   )

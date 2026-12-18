@@ -4,6 +4,8 @@ import type {
   DocumentItem,
   DocumentQueryParameters,
   PagedDocuments,
+  ReviewDocumentRequest,
+  StaffUploadDocumentRequest,
   UploadDocumentRequest,
 } from './documents.types'
 
@@ -12,14 +14,28 @@ export async function uploadDocument(
 ): Promise<DocumentItem> {
   const formData = new FormData()
 
-  if (request.taxCaseId) {
-    formData.append('taxCaseId', request.taxCaseId)
-  }
-
   formData.append('file', request.file)
 
+  const params = new URLSearchParams()
+
+  if (request.taxCaseId) {
+    params.append('taxCaseId', request.taxCaseId)
+  }
+
+  if (request.documentRequestId) {
+    params.append('documentRequestId', request.documentRequestId)
+  }
+
+  if (request.category !== undefined) {
+    params.append('category', String(request.category))
+  }
+
+  if (request.taxYear) {
+    params.append('taxYear', String(request.taxYear))
+  }
+
   const response = await api.post<DocumentItem>(
-    '/documents/mine/upload',
+    `/documents/mine/upload?${params.toString()}`,
     formData,
     {
       headers: {
@@ -116,23 +132,37 @@ export async function deleteClientDocument(
 }
 
 export async function uploadClientDocument(
-  clientId: string,
-  file: File,
-  taxCaseId?: string
-) {
+  request: StaffUploadDocumentRequest
+): Promise<DocumentItem> {
   const formData = new FormData()
 
-  formData.append('file', file)
+  formData.append('file', request.file)
 
   const params = new URLSearchParams()
 
-  params.append('clientId', clientId)
+  params.append('clientId', request.clientId)
 
-  if (taxCaseId) {
-    params.append('taxCaseId', taxCaseId)
+  if (request.taxCaseId) {
+    params.append('taxCaseId', request.taxCaseId)
   }
 
-  const response = await api.post(
+  if (request.documentRequestId) {
+    params.append('documentRequestId', request.documentRequestId)
+  }
+
+  if (request.category !== undefined) {
+    params.append('category', String(request.category))
+  }
+
+  if (request.taxYear) {
+    params.append('taxYear', String(request.taxYear))
+  }
+
+  if (request.isVisibleToClient !== undefined) {
+    params.append('isVisibleToClient', String(request.isVisibleToClient))
+  }
+
+  const response = await api.post<DocumentItem>(
     `/documents/upload?${params.toString()}`,
     formData,
     {
@@ -158,6 +188,8 @@ export async function getDocuments(
         clientId: parameters.clientId || undefined,
         taxCaseId: parameters.taxCaseId || undefined,
         taxYear: parameters.taxYear || undefined,
+        category: parameters.category ?? undefined,
+        source: parameters.source ?? undefined,
       },
     }
   )
@@ -172,4 +204,41 @@ export async function assignDocumentToCase(
   await api.put(`/documents/${documentId}/case`, {
     taxCaseId,
   })
+}
+
+export async function reviewDocument(
+  documentId: string,
+  request: ReviewDocumentRequest
+): Promise<DocumentItem> {
+  const response = await api.put<DocumentItem>(
+    `/documents/${documentId}/review`,
+    request
+  )
+
+  return response.data
+}
+
+export async function updateDocumentVisibility(
+  documentId: string,
+  isVisibleToClient: boolean
+): Promise<DocumentItem> {
+  const response = await api.put<DocumentItem>(
+    `/documents/${documentId}/visibility`,
+    { isVisibleToClient }
+  )
+
+  return response.data
+}
+
+export async function updateDocumentDetails(
+  documentId: string,
+  category: number,
+  taxYear: number | null
+): Promise<DocumentItem> {
+  const response = await api.put<DocumentItem>(
+    `/documents/${documentId}/details`,
+    { category, taxYear }
+  )
+
+  return response.data
 }
