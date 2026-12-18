@@ -13,6 +13,7 @@ import { useAuth } from '../../features/auth/useAuth'
 import type { CurrentUser } from '../../features/auth/auth.types'
 
 import AuthLayout from './AuthLayout'
+import ResendConfirmationButton from './ResendConfirmationButton'
 import '@theme/pages/auth/AuthForms.css'
 
 export default function LoginPage() {
@@ -41,6 +42,12 @@ export default function LoginPage() {
   const [show, setShow] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+
+  // Set when the account exists but its email is not confirmed yet.
+  const [
+    unconfirmedEmail,
+    setUnconfirmedEmail,
+  ] = useState('')
 
   const from = (
     location.state as { from?: string } | null
@@ -105,6 +112,7 @@ export default function LoginPage() {
     event.preventDefault()
 
     setError('')
+    setUnconfirmedEmail('')
     setBusy(true)
 
     try {
@@ -127,6 +135,13 @@ export default function LoginPage() {
 
       navigateForUser(result.user)
     } catch (err: any) {
+      if (
+        err?.response?.data?.code ===
+        'email_not_confirmed'
+      ) {
+        setUnconfirmedEmail(email.trim())
+      }
+
       setError(
         err?.response?.data?.detail ??
           err?.response?.data?.message ??
@@ -302,6 +317,14 @@ export default function LoginPage() {
             className="auth-form__error"
           >
             {error}
+          </div>
+        )}
+
+        {unconfirmedEmail && (
+          <div className="auth-form__actions">
+            <ResendConfirmationButton
+              email={unconfirmedEmail}
+            />
           </div>
         )}
 

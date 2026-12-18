@@ -32,6 +32,7 @@ const CaseDetailsPage = lazy(() => import('./pages/portal/CaseDetailsPage'))
 const ChangePasswordPage = lazy(() => import('./pages/auth/ChangePasswordPage'))
 const DocumentsPage = lazy(() => import('./pages/portal/DocumentsPage'))
 const SetPasswordPage = lazy(() => import('./pages/auth/SetPasswordPage'))
+const ConfirmEmailPage = lazy(() => import('./pages/auth/ConfirmEmailPage'))
 const StaffTaxCasesPage = lazy(() => import('./pages/staff/StaffTaxCasesPage'))
 const StaffPortalLayout = lazy(() => import('./layouts/StaffPortalLayout/StaffPortalLayout'))
 const ClientsPage = lazy(() => import('./pages/staff/ClientsPage'))
@@ -116,6 +117,7 @@ export default function App() {
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/confirm-email" element={<ConfirmEmailPage />} />
       <Route
         path="/set-password"
         element={<SetPasswordPage />}

@@ -4,19 +4,19 @@ import {
   type FormEvent,
 } from 'react'
 
-import {
-  Link,
-  useNavigate,
-} from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 import { useAuth } from '../../features/auth/useAuth'
 import AuthLayout from './AuthLayout'
+import ResendConfirmationButton from './ResendConfirmationButton'
 
 import '@theme/pages/auth/AuthForms.css'
 
 export default function RegisterPage() {
   const { register } = useAuth()
-  const navigate = useNavigate()
+
+  const [registeredEmail, setRegisteredEmail] =
+    useState('')
 
   const submittingRef = useRef(false)
 
@@ -71,9 +71,7 @@ export default function RegisterPage() {
         password: form.password,
       })
 
-      navigate('/portal', {
-        replace: true,
-      })
+      setRegisteredEmail(form.email.trim())
     } catch (err: any) {
       setError(
         err?.response?.data?.detail ??
@@ -84,6 +82,44 @@ export default function RegisterPage() {
       submittingRef.current = false
       setBusy(false)
     }
+  }
+
+  if (registeredEmail) {
+    return (
+      <AuthLayout
+        title="Check your email"
+        subtitle="One more step to activate your account."
+      >
+        <div className="auth-form">
+          <div className="auth-form__success">
+            We sent a confirmation link to{' '}
+            <strong>{registeredEmail}</strong>.
+            Open the email and click the link to activate
+            your account. Then you can sign in to your
+            client portal.
+          </div>
+
+          <p className="auth-form__optional">
+            Did not get it? Check your spam folder, or ask
+            for a new link.
+          </p>
+
+          <div className="auth-form__actions">
+            <ResendConfirmationButton
+              email={registeredEmail}
+              startWithCooldown
+            />
+          </div>
+
+          <Link
+            to="/login"
+            className="brand-button auth-form__submit"
+          >
+            Go to sign in
+          </Link>
+        </div>
+      </AuthLayout>
+    )
   }
 
   return (

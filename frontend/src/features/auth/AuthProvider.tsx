@@ -37,9 +37,10 @@ interface AuthContextValue {
     request: TwoFactorCodeRequest
   ) => Promise<CurrentUser>
 
+  /** Creates the client account. The client signs in after confirming the email. */
   register: (
     request: RegisterRequest
-  ) => Promise<CurrentUser>
+  ) => Promise<void>
 
   logout: () => void
 }
@@ -158,29 +159,10 @@ export function AuthProvider({
   const signUp = useCallback(
     async (
       request: RegisterRequest
-    ): Promise<CurrentUser> => {
-      const response = await register(request)
-
-      if (
-        !response.accessToken ||
-        !response.expiresAt
-      ) {
-        throw new Error(
-          'Registration did not return an access token.'
-        )
-      }
-
-      authStorage.setToken(
-        response.accessToken,
-        response.expiresAt
-      )
-
-      const currentUser =
-        await getCurrentUser()
-
-      setUser(currentUser)
-
-      return currentUser
+    ): Promise<void> => {
+      // No token comes back: the account is used only after the
+      // client confirms the email address from the link we send.
+      await register(request)
     },
     []
   )

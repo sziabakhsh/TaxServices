@@ -12,6 +12,7 @@ import type {
   ConfirmTwoFactorRequest,
   TwoFactorStatusResponse,
   ForgotPasswordRequest,
+  ConfirmEmailRequest,
 } from './auth.types'
 
 export async function login(
@@ -79,6 +80,24 @@ export async function forgotPassword(
   await api.post(
     '/auth/forgot-password',
     request
+  )
+}
+
+export async function confirmEmail(
+  request: ConfirmEmailRequest
+): Promise<void> {
+  await api.post(
+    '/auth/confirm-email',
+    request
+  )
+}
+
+export async function resendEmailConfirmation(
+  email: string
+): Promise<void> {
+  await api.post(
+    '/auth/resend-confirmation',
+    { email }
   )
 }
 

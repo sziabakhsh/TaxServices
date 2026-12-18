@@ -26,6 +26,13 @@ export interface AuthResponse {
   accessToken: string | null
   expiresAt: string | null
   requiresTwoFactor: boolean
+  /** True after a client registers: sign-in waits for the email link. */
+  requiresEmailConfirmation?: boolean
+}
+
+export interface ConfirmEmailRequest {
+  email: string
+  token: string
 }
 
 export interface TwoFactorCodeRequest {
