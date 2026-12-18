@@ -146,7 +146,8 @@ namespace TaxServices.Application.Services
                 .AsNoTracking()
                 .Where(tc =>
                     tc.ClientId == clientId.Value &&
-                    tc.TenantId == tenantId)
+                    tc.TenantId == tenantId &&
+                    tc.Status != CaseStatus.Draft)
                 .OrderByDescending(tc => tc.OpenedAt)
                 .Take(5)
                 .Select(tc => new ClientRecentTaxCaseResponse

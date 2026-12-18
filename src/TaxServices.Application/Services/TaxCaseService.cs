@@ -167,6 +167,13 @@ namespace TaxServices.Application.Services
                 }
             }
 
+            await EnsureNoDuplicateAsync(
+                excludeId: null,
+                request.ClientId,
+                request.ServiceId,
+                request.TaxYear,
+                cancellationToken);
+
             var taxCase = new TaxCase
             {
                 Id = Guid.NewGuid(),
@@ -242,6 +249,38 @@ namespace TaxServices.Application.Services
                 }
             }
 
+            if (!TaxCaseRules.CanMove(taxCase.Status, request.Status))
+            {
+                throw new InvalidOperationException(
+                    $"A tax case cannot move from {taxCase.Status} to {request.Status}.");
+            }
+
+            if (request.Status != CaseStatus.Cancelled &&
+                (taxCase.ServiceId != request.ServiceId ||
+                 taxCase.TaxYear != request.TaxYear ||
+                 taxCase.Status == CaseStatus.Cancelled))
+            {
+                await EnsureNoDuplicateAsync(
+                    excludeId: taxCase.Id,
+                    taxCase.ClientId,
+                    request.ServiceId,
+                    request.TaxYear,
+                    cancellationToken);
+            }
+
+            if (taxCase.TaxYear != request.TaxYear)
+            {
+                // The documents of a case always belong to the year of the case.
+                var documents = await _context.Documents
+                    .Where(d =>
+                        d.TaxCaseId == taxCase.Id &&
+                        d.TenantId == tenantId)
+                    .ToListAsync(cancellationToken);
+
+                foreach (var document in documents)
+                    document.TaxYear = request.TaxYear;
+            }
+
             taxCase.ServiceId = request.ServiceId;
             taxCase.EmployeeId = request.EmployeeId;
             taxCase.TaxYear = request.TaxYear;
@@ -287,7 +326,8 @@ namespace TaxServices.Application.Services
                 .AsNoTracking()
                 .Where(tc =>
                     tc.TenantId == tenantId &&
-                    tc.ClientId == clientId.Value)
+                    tc.ClientId == clientId.Value &&
+                    tc.Status != CaseStatus.Draft)
                 .OrderByDescending(x => x.TaxYear)
                 .ThenByDescending(x => x.OpenedAt)
                 .Select(x => new TaxCaseResponse
@@ -318,7 +358,8 @@ namespace TaxServices.Application.Services
                 .Where(x =>
                     x.Id == id &&
                     x.TenantId == tenantId &&
-                    x.Client.UserId == userId)
+                    x.Client.UserId == userId &&
+                    x.Status != CaseStatus.Draft)
                 .Select(x => new TaxCaseResponse
                 {
                     Id = x.Id,
@@ -366,6 +407,39 @@ namespace TaxServices.Application.Services
                     ClosedAt = x.ClosedAt
                 })
                 .ToListAsync(cancellationToken);
+        }
+    
+
+        /// <summary>
+        /// One client has one live case per service and tax year; a cancelled
+        /// case does not count.
+        /// </summary>
+        private async Task EnsureNoDuplicateAsync(
+            Guid? excludeId,
+            Guid clientId,
+            Guid serviceId,
+            int taxYear,
+            CancellationToken cancellationToken)
+        {
+            var tenantId = _tenantContext.TenantId;
+
+            var exists = await _context.TaxCases
+                .AsNoTracking()
+                .AnyAsync(
+                    x =>
+                        x.TenantId == tenantId &&
+                        x.ClientId == clientId &&
+                        x.ServiceId == serviceId &&
+                        x.TaxYear == taxYear &&
+                        x.Status != CaseStatus.Cancelled &&
+                        (excludeId == null || x.Id != excludeId),
+                    cancellationToken);
+
+            if (exists)
+            {
+                throw new InvalidOperationException(
+                    "This client already has a tax case for this service and tax year.");
+            }
         }
     }
 }
