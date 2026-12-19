@@ -517,6 +517,73 @@ namespace TaxServices.Application.Services
                 .FirstAsync(d => d.Id == id, cancellationToken);
         }
 
+        public async Task DeleteMineAsync(Guid clientId, Guid id, CancellationToken cancellationToken = default)
+        {
+            var document = await FindMineWaitingForReviewAsync(clientId, id, cancellationToken);
+            var tenantId = document.TenantId;
+            var documentRequestId = document.DocumentRequestId;
+
+            _context.Documents.Remove(document);
+            await _context.SaveChangesAsync(cancellationToken);
+
+            await _fileStorageService.DeleteAsync(document.StoragePath, cancellationToken);
+
+            // The line of the checklist goes back to "needed". No email: the
+            // client just did this.
+            if (documentRequestId.HasValue)
+            {
+                var documentRequest = await _context.DocumentRequests
+                    .FirstAsync(r => r.Id == documentRequestId.Value, cancellationToken);
+
+                await CaseProgress.RefreshRequestAsync(_context, documentRequest, cancellationToken);
+                await _context.SaveChangesAsync(cancellationToken);
+
+                await CaseProgress.RefreshCaseAsync(_context, documentRequest.TaxCaseId, tenantId, cancellationToken);
+                await _context.SaveChangesAsync(cancellationToken);
+            }
+        }
+
+        public async Task<DocumentResponse> UpdateMineDetailsAsync(Guid clientId, Guid id, UpdateDocumentDetailsRequest request, CancellationToken cancellationToken = default)
+        {
+            var document = await FindMineWaitingForReviewAsync(clientId, id, cancellationToken);
+
+            document.Category = request.Category;
+
+            // A document in a case keeps the year of the case.
+            if (document.TaxCaseId == null)
+                document.TaxYear = request.TaxYear;
+
+            await _context.SaveChangesAsync(cancellationToken);
+
+            return await GetDocumentResponseQuery()
+                .FirstAsync(d => d.Id == id, cancellationToken);
+        }
+
+        /// <summary>
+        /// A file the client sent and staff have not reviewed yet. After a
+        /// review the file stays as it is, so the review keeps its meaning.
+        /// </summary>
+        private async Task<Document> FindMineWaitingForReviewAsync(Guid clientId, Guid id, CancellationToken cancellationToken)
+        {
+            var document = await _context.Documents
+                .FirstOrDefaultAsync(
+                    d => d.Id == id &&
+                         d.ClientId == clientId &&
+                         d.TenantId == _tenantContext.TenantId,
+                    cancellationToken)
+                ?? throw new KeyNotFoundException("Document not found.");
+
+            if (document.Source != DocumentSource.Client)
+                throw new InvalidOperationException(
+                    "Only files you sent can be changed.");
+
+            if (document.ReviewStatus != DocumentReviewStatus.Pending)
+                throw new InvalidOperationException(
+                    "This file has already been reviewed and can no longer be changed.");
+
+            return document;
+        }
+
         public async Task<DocumentResponse> ReviewAsync(Guid id, ReviewDocumentRequest request, CancellationToken cancellationToken = default)
         {
             var tenantId = _tenantContext.TenantId;

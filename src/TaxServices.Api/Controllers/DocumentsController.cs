@@ -235,6 +235,46 @@ namespace TaxServices.Api.Controllers
                 document.FileName);
         }
 
+        [Authorize(Roles = "Client")]
+        [HttpDelete("mine/{id:guid}")]
+        public async Task<IActionResult> DeleteMine(Guid id, CancellationToken cancellationToken)
+        {
+            var userId = User.FindFirst(
+                System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrWhiteSpace(userId))
+                return Unauthorized();
+
+            var client = await _clientService.GetCurrentAsync(userId, cancellationToken);
+
+            if (client == null)
+                return NotFound("Client profile was not found.");
+
+            await _documentService.DeleteMineAsync(client.Id, id, cancellationToken);
+
+            return NoContent();
+        }
+
+        [Authorize(Roles = "Client")]
+        [HttpPut("mine/{id:guid}/details")]
+        public async Task<ActionResult<DocumentResponse>> UpdateMineDetails(Guid id, UpdateDocumentDetailsRequest request, CancellationToken cancellationToken)
+        {
+            var userId = User.FindFirst(
+                System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrWhiteSpace(userId))
+                return Unauthorized();
+
+            var client = await _clientService.GetCurrentAsync(userId, cancellationToken);
+
+            if (client == null)
+                return NotFound("Client profile was not found.");
+
+            var document = await _documentService.UpdateMineDetailsAsync(client.Id, id, request, cancellationToken);
+
+            return Ok(document);
+        }
+
         [HttpGet]
         [Authorize(Roles = "Admin,Employee")]
         public async Task<ActionResult<PagedResult<DocumentResponse>>> GetAll([FromQuery] DocumentQueryParameters parameters, CancellationToken cancellationToken)

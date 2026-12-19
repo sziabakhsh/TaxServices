@@ -113,6 +113,23 @@ public class TestDocumentService : IDocumentService
         throw new NotSupportedException();
     }
 
+    public Task DeleteMineAsync(
+        Guid clientId,
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        throw new NotSupportedException();
+    }
+
+    public Task<DocumentResponse> UpdateMineDetailsAsync(
+        Guid clientId,
+        Guid id,
+        UpdateDocumentDetailsRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        throw new NotSupportedException();
+    }
+
     public Task<DocumentResponse> ReviewAsync(
         Guid id,
         ReviewDocumentRequest request,

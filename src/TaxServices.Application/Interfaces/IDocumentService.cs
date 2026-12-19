@@ -27,5 +27,11 @@ namespace TaxServices.Application.Interfaces
         Task<DocumentResponse> UpdateVisibilityAsync(Guid id, bool isVisibleToClient, CancellationToken cancellationToken = default);
         Task<DocumentResponse> ReviewAsync(Guid id, ReviewDocumentRequest request, CancellationToken cancellationToken = default);
         Task<DocumentResponse> UpdateDetailsAsync(Guid id, UpdateDocumentDetailsRequest request, CancellationToken cancellationToken = default);
+
+        /// <summary>The client removes a file they sent, while it still waits for a review.</summary>
+        Task DeleteMineAsync(Guid clientId, Guid id, CancellationToken cancellationToken = default);
+
+        /// <summary>The client corrects the category or year of a file they sent, while it still waits for a review.</summary>
+        Task<DocumentResponse> UpdateMineDetailsAsync(Guid clientId, Guid id, UpdateDocumentDetailsRequest request, CancellationToken cancellationToken = default);
     }
 }
