@@ -38,7 +38,7 @@ namespace TaxServices.Infrastructure.Services
                 $"?email={encodedEmail}&token={encodedToken}";
 
             var emailBody = $"""
-                <h2>Welcome to Amazing Accountant and Tax Services</h2>
+                <h2>Welcome to Tax Ridge</h2>
 
                 <p>Hello {WebUtility.HtmlEncode(firstName)},</p>
 
@@ -78,7 +78,7 @@ namespace TaxServices.Infrastructure.Services
                 $"?email={encodedEmail}&token={encodedToken}";
 
             var emailBody = $"""
-                <h2>Welcome to Amazing Accountant and Tax Services</h2>
+                <h2>Welcome to Tax Ridge</h2>
 
                 <p>Hello {WebUtility.HtmlEncode(firstName)},</p>
 
