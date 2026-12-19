@@ -100,6 +100,8 @@ export interface StaffUploadDocumentRequest {
   category?: DocumentCategory
   taxYear?: number | null
   isVisibleToClient?: boolean
+  /** After the upload, ask the client to sign the file (it must be visible). */
+  requestSignature?: boolean
 }
 
 export interface ReviewDocumentRequest {

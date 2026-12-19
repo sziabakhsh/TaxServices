@@ -15,6 +15,7 @@ import {
   documentReviewStatusLabels,
 } from '../../features/documents/documents.types'
 import { apiErrorMessage } from '../../services/http/apiError'
+import StaffDocumentSignature from '../../features/signatures/StaffDocumentSignature'
 import '@theme/pages/staff/StaffClientDocumentsPage.css'
 
 import { useClientTaxCases } from '../../features/cases/useClientTaxCases'
@@ -72,6 +73,7 @@ export default function StaffClientDocumentsPage() {
     new Date().getFullYear() - 1
   )
   const [isVisibleToClient, setIsVisibleToClient] = useState(true)
+  const [requestSignature, setRequestSignature] = useState(false)
 
   const {
     data: client,
@@ -108,12 +110,14 @@ export default function StaffClientDocumentsPage() {
         category,
         taxYear: taxCaseId ? null : taxYear,
         isVisibleToClient,
+        requestSignature,
       })
 
       setFile(null)
       setTaxCaseId('')
       setCategory(DocumentCategory.Other)
       setIsVisibleToClient(true)
+      setRequestSignature(false)
 
       const fileInput = document.getElementById(
         'staff-document-file'
@@ -299,6 +303,22 @@ if (
               Client can see it
             </label>
           </div>
+
+          <div className="staff-client-documents__field">
+            <label
+              htmlFor="staff-document-sign"
+              title={isVisibleToClient ? undefined : 'The client must see the file to sign it.'}
+            >
+              <input
+                id="staff-document-sign"
+                type="checkbox"
+                checked={isVisibleToClient && requestSignature}
+                disabled={!isVisibleToClient}
+                onChange={(event) => setRequestSignature(event.target.checked)}
+              />{' '}
+              Ask the client to sign
+            </label>
+          </div>
           <button
             type="submit"
             className="staff-client-documents__upload-button"
@@ -312,7 +332,10 @@ if (
 
         {uploadDocument.isSuccess && (
           <div className="staff-client-documents__message staff-client-documents__message--success">
-            Document uploaded successfully.
+            {uploadDocument.variables?.requestSignature &&
+            uploadDocument.variables.isVisibleToClient !== false
+              ? 'Document uploaded and the client was asked to sign it.'
+              : 'Document uploaded successfully.'}
           </div>
         )}
 
@@ -340,6 +363,7 @@ if (
                 <th>Size</th>
                 <th>Uploaded</th>
                 <th>Tax Case</th>
+                <th>Signature</th>
                 <th>Action</th>
               </tr>
             </thead>
@@ -391,6 +415,15 @@ if (
                           Not linked
                           {document.taxYear ? ` • ${document.taxYear}` : ''}
                         </span>
+                      )}
+                    </td>
+
+                    <td className="staff-client-documents__signature-cell">
+                      {document.source !== DocumentSource.Client &&
+                      document.isVisibleToClient ? (
+                        <StaffDocumentSignature documentId={document.id} />
+                      ) : (
+                        '—'
                       )}
                     </td>
 

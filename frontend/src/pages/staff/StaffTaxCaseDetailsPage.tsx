@@ -133,6 +133,8 @@ export default function StaffTaxCaseDetailsPage() {
     useState<DocumentCategory>(DocumentCategory.TaxReturn)
   const [uploadVisibleToClient, setUploadVisibleToClient] =
     useState(true)
+  const [uploadRequestSignature, setUploadRequestSignature] =
+    useState(false)
 
   const [taxYear, setTaxYear] = useState(
     new Date().getFullYear()
@@ -198,9 +200,11 @@ export default function StaffTaxCaseDetailsPage() {
         file: selectedFile,
         category: uploadCategory,
         isVisibleToClient: uploadVisibleToClient,
+        requestSignature: uploadRequestSignature,
       })
 
       setSelectedFile(null)
+      setUploadRequestSignature(false)
     } catch {
       // Error state is displayed below.
     }
@@ -579,8 +583,16 @@ export default function StaffTaxCaseDetailsPage() {
           setUploadCategory={setUploadCategory}
           uploadVisibleToClient={uploadVisibleToClient}
           setUploadVisibleToClient={setUploadVisibleToClient}
+          uploadRequestSignature={uploadRequestSignature}
+          setUploadRequestSignature={setUploadRequestSignature}
           isUploading={uploadDocument.isPending}
           uploadSuccess={uploadDocument.isSuccess}
+          uploadSuccessText={
+            uploadDocument.variables?.requestSignature &&
+            uploadDocument.variables.isVisibleToClient !== false
+              ? 'Document uploaded and the client was asked to sign it.'
+              : 'Document uploaded successfully.'
+          }
           uploadErrorMessage={
             uploadDocument.isError
               ? apiErrorMessage(uploadDocument.error, 'Failed to upload document.')

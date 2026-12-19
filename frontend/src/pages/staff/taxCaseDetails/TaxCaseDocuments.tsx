@@ -9,6 +9,7 @@ import {
   documentReviewStatusLabels,
 } from '../../../features/documents/documents.types'
 import type { DocumentItem } from '../../../features/documents/documents.types'
+import StaffDocumentSignature from '../../../features/signatures/StaffDocumentSignature'
 
 function formatFileSize(fileSize: number) {
   if (fileSize < 1024) return `${fileSize} B`
@@ -42,8 +43,11 @@ interface TaxCaseDocumentsProps {
   setUploadCategory: (category: DocumentCategory) => void
   uploadVisibleToClient: boolean
   setUploadVisibleToClient: (visible: boolean) => void
+  uploadRequestSignature: boolean
+  setUploadRequestSignature: (request: boolean) => void
   isUploading: boolean
   uploadSuccess: boolean
+  uploadSuccessText: string
   uploadErrorMessage: string | null
   isDeleting: boolean
   deletingDocumentId?: string
@@ -62,7 +66,8 @@ export default function TaxCaseDocuments({
   documents, areDocumentsLoading, areDocumentsError, canUpload,
   selectedFile, setSelectedFile, uploadCategory, setUploadCategory,
   uploadVisibleToClient, setUploadVisibleToClient,
-  isUploading, uploadSuccess, uploadErrorMessage,
+  uploadRequestSignature, setUploadRequestSignature,
+  isUploading, uploadSuccess, uploadSuccessText, uploadErrorMessage,
   isDeleting, deletingDocumentId, deleteErrorMessage, downloadingDocumentId,
   isReviewing, reviewErrorMessage,
   onUpload, onDownload, onDelete, onReview, onToggleVisibility,
@@ -150,6 +155,21 @@ export default function TaxCaseDocuments({
               Client can see it
             </label>
 
+            <label
+              className="staff-tax-case-details__checkbox"
+              title={uploadVisibleToClient ? undefined : 'The client must see the file to sign it.'}
+            >
+              <input
+                type="checkbox"
+                checked={uploadVisibleToClient && uploadRequestSignature}
+                onChange={(event) =>
+                  setUploadRequestSignature(event.target.checked)
+                }
+                disabled={isUploading || !uploadVisibleToClient}
+              />
+              Ask the client to sign
+            </label>
+
             <button
               type="button"
               className="staff-tax-case-details__upload-button"
@@ -172,7 +192,7 @@ export default function TaxCaseDocuments({
 
           {uploadSuccess && (
             <p className="staff-tax-case-details__success">
-              Document uploaded successfully.
+              {uploadSuccessText}
             </p>
           )}
 
@@ -226,6 +246,7 @@ export default function TaxCaseDocuments({
                       <th>Category</th>
                       <th>From</th>
                       <th>Review</th>
+                      <th>Signature</th>
                       <th>Actions</th>
                     </tr>
                   </thead>
@@ -280,6 +301,14 @@ export default function TaxCaseDocuments({
                                 <div>{document.reviewNote}</div>
                               )}
                             </>
+                          ) : (
+                            '—'
+                          )}
+                        </td>
+
+                        <td className="staff-tax-case-details__signature-cell">
+                          {!fromClient && document.isVisibleToClient ? (
+                            <StaffDocumentSignature documentId={document.id} />
                           ) : (
                             '—'
                           )}
