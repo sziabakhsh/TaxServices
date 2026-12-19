@@ -312,7 +312,6 @@ export default function StaffDocumentsPage() {
                 <th>Tax Year</th>
                 <th>Status</th>
                 <th>Uploaded</th>
-                <th>Size</th>
                 <th>Signature</th>
                 <th>Actions</th>
               </tr>
@@ -321,7 +320,7 @@ export default function StaffDocumentsPage() {
             <tbody>
               {data.items.map((document) => (
                 <tr key={document.id}>
-                  <td>
+                  <td data-label="File">
                     <strong>
                       {document.fileName}
                     </strong>
@@ -335,11 +334,11 @@ export default function StaffDocumentsPage() {
                     </div>
                   </td>
 
-                  <td>
+                  <td data-label="Category">
                     {documentCategoryLabels[document.category] ?? 'Other'}
                   </td>
 
-                  <td>
+                  <td data-label="Client">
                     <Link
                       to={`/staff/clients/${document.clientId}/documents`}
                       className="staff-documents__link"
@@ -349,11 +348,11 @@ export default function StaffDocumentsPage() {
                     </Link>
                   </td>
 
-                  <td>
+                  <td data-label="Tax Year">
                     {document.taxYear ?? '—'}
                   </td>
 
-                  <td>
+                  <td data-label="Status">
                     <span
                       className={getStatusClassName(
                         document.caseStatus
@@ -365,24 +364,23 @@ export default function StaffDocumentsPage() {
                     </span>
                   </td>
 
-                  <td>
+                  <td data-label="Uploaded">
                     {new Date(
                       document.uploadedAt
                     ).toLocaleDateString()}
+                    <div className="staff-documents__meta">
+                      {formatFileSize(
+                        document.fileSize
+                      )}
+                    </div>
                   </td>
 
-                  <td>
-                    {formatFileSize(
-                      document.fileSize
-                    )}
-                  </td>
-
-                  <td className="staff-documents__signature-cell">
+                  <td data-label="Signature" className="staff-documents__signature-cell">
                     <StaffDocumentSignature
                       documentId={document.id}
                     />
                   </td>
-                  <td>
+                  <td data-label="Actions">
                     <div className="staff-documents__actions">
                       {document.taxCaseId && (
                         <Link

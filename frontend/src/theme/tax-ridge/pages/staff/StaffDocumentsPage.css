@@ -314,3 +314,84 @@
   border-radius: 10px;
   background: #fff;
 }
+
+/* Keep every column on screen: actions wrap onto two lines. */
+.staff-documents__table .staff-documents__actions {
+  flex-wrap: wrap;
+  max-width: 190px;
+  white-space: normal;
+}
+
+/* Small screens: each file is a card with labelled rows. */
+@media (max-width: 900px) {
+  .staff-documents__table-wrapper {
+    overflow-x: visible;
+    border: 0;
+    background: transparent;
+  }
+
+  .staff-documents__table,
+  .staff-documents__table tbody,
+  .staff-documents__table tr,
+  .staff-documents__table td {
+    display: block;
+    width: 100%;
+  }
+
+  .staff-documents__table thead {
+    display: none;
+  }
+
+  .staff-documents__table tbody tr {
+    margin-bottom: 12px;
+    border: 1px solid #e4e7ec;
+    border-radius: 10px;
+    background: #fff;
+    overflow: hidden;
+  }
+
+  .staff-documents__table tbody tr:hover {
+    background: #fff;
+  }
+
+  .staff-documents__table td,
+  .staff-documents__table tbody tr:last-child td {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 4px 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid #f2f4f7;
+  }
+
+  .staff-documents__table td:last-child {
+    border-bottom: 0;
+  }
+
+  .staff-documents__table td::before {
+    content: attr(data-label);
+    color: #667085;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .staff-documents__table td > * {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .staff-documents__table td::before {
+    grid-row: span 3;
+  }
+
+  .staff-documents__table td[data-label='File'] {
+    background: #f9fafb;
+  }
+
+  .staff-documents__table .staff-documents__signature-cell {
+    min-width: 0;
+  }
+
+  .staff-documents__table .staff-documents__actions {
+    max-width: none;
+  }
+}
