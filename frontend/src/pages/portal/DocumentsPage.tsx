@@ -489,7 +489,9 @@ export default function DocumentsPage() {
                                 className={getCaseStatusClassName(
                                   document.caseStatus
                                 )}
+                                title="Status of the tax case, not of this file"
                               >
+                                Case:{' '}
                                 {getCaseStatusLabel(
                                   document.caseStatus
                                 )}
