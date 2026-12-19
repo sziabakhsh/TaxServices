@@ -5,6 +5,7 @@ import Pagination from '../../components/common/Pagination'
 import { useClients } from '../../features/clients/useClients'
 
 import '@theme/components/common/Pagination.css'
+import '@theme/pages/staff/ClientsPage.css'
 
 export default function ClientsPage() {
   const [searchTerm, setSearchTerm] = useState('')
