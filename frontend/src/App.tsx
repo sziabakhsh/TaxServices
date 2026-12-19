@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'react'
-import { Route, Routes, useParams } from 'react-router-dom'
+import { Navigate, Route, Routes, useParams } from 'react-router-dom'
 import '@theme/App.css'
 import HomePage from './pages/HomePage'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -76,27 +76,6 @@ function ServiceDetailRoute() {
   return <ServiceDetailPage slug={slug} />
 }
 
-function RolePlaceholder({ title }: { title: string }) {
-  return (
-    <main className="role-placeholder">
-      <div className="role-placeholder__content">
-        <p className="section-eyebrow role-placeholder__eyebrow">
-          AUTHENTICATED AREA
-        </p>
-
-        <h1 className="section-title">
-          {title}
-        </h1>
-
-        <p className="section-copy role-placeholder__copy">
-          The authenticated foundation is ready. This area will be
-          implemented in the next dashboard phase.
-        </p>
-      </div>
-    </main>
-  )
-}
-
 export default function App() {
   return (
     <Suspense fallback={<RouteFallback />}>
@@ -128,7 +107,8 @@ export default function App() {
         {/* <Route path="/portal" element={<ClientPortalLayout />}>
           <Route index element={<PortalPage />} />
         </Route> */}
-{/* Client portal */}
+{/* Client portal: clients only; staff are sent to /staff. */}
+<Route element={<ProtectedRoute roles={['Client']} />}>
 <Route path="/portal" element={<ClientPortalLayout />}>
   <Route index element={<PortalPage />} />
 
@@ -192,6 +172,7 @@ export default function App() {
     element={<InvoiceDetailsPage />}
   />
 </Route>
+</Route>
 
         {/* Staff portal */}
           <Route element={<ProtectedRoute roles={['Admin', 'Employee']} /> }>
@@ -235,10 +216,10 @@ export default function App() {
             />
           </Route>
         </Route>
-        {/* Admin portal */}
+        {/* Admins work in the staff portal; old /admin links land there. */}
         <Route
-          path="/admin"
-          element={<RolePlaceholder title="Admin Portal" />}
+          path="/admin/*"
+          element={<Navigate to="/staff" replace />}
         />
       </Route>
 

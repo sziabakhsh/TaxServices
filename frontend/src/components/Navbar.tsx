@@ -9,9 +9,9 @@ export default function Navbar() {
   const { user, isAuthenticated, isLoading, logout } = useAuth()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
-  const portalPath = user?.roles.includes('Admin')
-    ? '/admin'
-    : user?.roles.includes('Employee')
+  // Admins and employees share the staff portal; roles limit what they can do there.
+  const portalPath =
+    user?.roles.includes('Admin') || user?.roles.includes('Employee')
       ? '/staff'
       : '/portal'
 

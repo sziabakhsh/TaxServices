@@ -46,9 +46,14 @@ export default function ProtectedRoute({
         ? '/staff'
         : '/portal'
 
+    // A user with no role for either portal goes home instead of looping.
     return (
       <Navigate
-        to={fallbackPath}
+        to={
+          location.pathname.startsWith(fallbackPath)
+            ? '/'
+            : fallbackPath
+        }
         replace
       />
     )
