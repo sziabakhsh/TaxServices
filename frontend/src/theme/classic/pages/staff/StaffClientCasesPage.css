@@ -395,3 +395,65 @@
   padding-top: 20px;
   border-top: 1px dashed #dde3ea;
 }
+
+/* Tabs */
+
+.staff-client-cases__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #e3e7ec;
+}
+
+.staff-client-cases__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: -1px;
+  padding: 12px 18px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: #66727a;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.staff-client-cases__tab:hover {
+  color: var(--color-navy, #142B3A);
+}
+
+.staff-client-cases__tab--active {
+  border-bottom-color: var(--color-brand, #C7A76A);
+  color: var(--color-navy, #142B3A);
+}
+
+.staff-client-cases__tab--new {
+  margin-left: auto;
+  color: var(--color-brand-strong, #b89452);
+}
+
+.staff-client-cases__tab-count {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #eef1f5;
+  color: #4a5568;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .staff-client-cases__tab {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 10px 8px;
+  }
+
+  .staff-client-cases__tab--new {
+    margin-left: 0;
+  }
+}

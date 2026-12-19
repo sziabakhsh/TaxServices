@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 
 import { useClient } from '../../features/clients/useClient'
 import { useClientTaxCases } from '../../features/cases/useClientTaxCases'
+import { CaseStatus } from '../../features/cases/case.types'
 import { useCreateTaxCase } from '../../features/cases/useCreateTaxCase'
 import { useEmployeeOptions } from '../../features/employees/useEmployeeOptions'
 import { useServices } from '../../features/services/useServices'
@@ -49,6 +50,7 @@ export default function StaffClientCasesPage() {
   const [description, setDescription] = useState('')
   const [employeeId, setEmployeeId] = useState('')
   const [businessId, setBusinessId] = useState('')
+  const [tab, setTab] = useState<'cases' | 'businesses' | 'new'>('cases')
 
   const { data: businesses } = useClientBusinesses(clientId)
 
@@ -107,6 +109,7 @@ export default function StaffClientCasesPage() {
       setDescription('')
       setEmployeeId('')
       setBusinessId('')
+      setTab('cases')
     } catch {
       // Error state is displayed below.
     }
@@ -166,6 +169,72 @@ export default function StaffClientCasesPage() {
         </Link>
       </div>
 
+      <div
+        className="staff-client-cases__tabs"
+        role="tablist"
+      >
+        {[
+          {
+            key: 'cases' as const,
+            label: 'Tax cases',
+            count: taxCases?.filter(
+              (taxCase) =>
+                taxCase.status !== CaseStatus.Completed &&
+                taxCase.status !== CaseStatus.Cancelled
+            ).length,
+            title: 'Cases not closed yet',
+          },
+          {
+            key: 'businesses' as const,
+            label: 'Businesses',
+            count: businesses?.filter((business) => business.isActive)
+              .length,
+            title: 'Businesses linked now',
+          },
+        ].map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            role="tab"
+            aria-selected={tab === item.key}
+            className={
+              tab === item.key
+                ? 'staff-client-cases__tab staff-client-cases__tab--active'
+                : 'staff-client-cases__tab'
+            }
+            onClick={() => setTab(item.key)}
+          >
+            {item.label}
+            {item.count ? (
+              <span
+                className="staff-client-cases__tab-count"
+                title={item.title}
+              >
+                {item.count}
+              </span>
+            ) : null}
+          </button>
+        ))}
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'new'}
+          className={
+            tab === 'new'
+              ? 'staff-client-cases__tab staff-client-cases__tab--new staff-client-cases__tab--active'
+              : 'staff-client-cases__tab staff-client-cases__tab--new'
+          }
+          onClick={() => {
+            createTaxCase.reset()
+            setTab('new')
+          }}
+        >
+          + New tax case
+        </button>
+      </div>
+
+      {tab === 'new' && (
       <div className="staff-client-cases__create">
         <div className="staff-client-cases__create-header">
           <h2>Create Tax Case</h2>
@@ -335,12 +404,6 @@ export default function StaffClientCasesPage() {
           </div>
         )}
 
-        {createTaxCase.isSuccess && (
-          <div className="staff-client-cases__message staff-client-cases__message--success">
-            Tax case created successfully.
-          </div>
-        )}
-
         {createTaxCase.isError && (
           <div className="staff-client-cases__message staff-client-cases__message--error">
             {apiErrorMessage(
@@ -350,10 +413,19 @@ export default function StaffClientCasesPage() {
           </div>
         )}
       </div>
+      )}
 
-      {clientId && <ClientBusinessesPanel clientId={clientId} />}
+      {tab === 'businesses' && clientId && (
+        <ClientBusinessesPanel clientId={clientId} />
+      )}
 
-      {!taxCases?.length ? (
+      {tab === 'cases' && createTaxCase.isSuccess && (
+        <div className="staff-client-cases__message staff-client-cases__message--success">
+          Tax case created successfully.
+        </div>
+      )}
+
+      {tab !== 'cases' ? null : !taxCases?.length ? (
         <div className="staff-client-cases__state">
           No tax cases found for this client.
         </div>
