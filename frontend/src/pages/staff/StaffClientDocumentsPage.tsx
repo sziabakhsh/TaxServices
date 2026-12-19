@@ -336,6 +336,7 @@ if (
             <thead>
               <tr>
                 <th>File</th>
+                <th>Category</th>
                 <th>Size</th>
                 <th>Uploaded</th>
                 <th>Tax Case</th>
@@ -353,14 +354,16 @@ if (
                     <td>
                       <strong>{document.fileName}</strong>
                       <div className="staff-client-documents__field-help">
-                        {documentCategoryLabels[document.category] ?? 'Other'}
-                        {' • '}
                         {document.source === DocumentSource.Client
                           ? `From client • ${documentReviewStatusLabels[document.reviewStatus]}`
                           : document.isVisibleToClient
                             ? 'Shared with client'
                             : 'Internal'}
                       </div>
+                    </td>
+
+                    <td>
+                      {documentCategoryLabels[document.category] ?? 'Other'}
                     </td>
 
                     <td>

@@ -6,6 +6,7 @@ public class DocumentSignatureResponse
     public Guid DocumentId { get; set; }
     public Guid ClientId { get; set; }
     public string FileName { get; set; } = string.Empty;
+    public DocumentCategory Category { get; set; }
     public SignatureStatus Status { get; set; }
     public DateTime RequestedAt { get; set; }
     public DateTime? ViewedAt { get; set; }

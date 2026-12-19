@@ -1,3 +1,4 @@
+import { documentCategoryLabels } from '../../features/documents/documents.types'
 import type { FormEvent, Dispatch, SetStateAction } from 'react'
 import type { DocumentSignature } from '../../features/signatures/signature.types'
 import { SignatureStatus } from '../../features/signatures/signature.types'
@@ -66,6 +67,12 @@ export function SignatureDocumentSection({signature, downloadDocument, handleVie
             <strong>
               {signature.fileName}
             </strong>
+
+            {signature.category != null && (
+              <span>
+                {documentCategoryLabels[signature.category] ?? 'Other'}
+              </span>
+            )}
 
             <span>
               Requested{' '}

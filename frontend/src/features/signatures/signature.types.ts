@@ -1,3 +1,5 @@
+import type { DocumentCategory } from '../documents/documents.types'
+
 export enum SignatureStatus {
   Pending = 1,
   Signed = 2,
@@ -19,6 +21,7 @@ export interface DocumentSignature {
   documentId: string
   clientId: string
   fileName: string
+  category?: DocumentCategory
   status: SignatureStatus
   requestedAt: string
   viewedAt?: string | null

@@ -7,6 +7,7 @@ import {
 import type { DocumentRequest } from '../../features/documentRequests/documentRequest.types'
 import { useMyCaseDocumentRequests } from '../../features/documentRequests/useDocumentRequests'
 import {
+  documentCategoryLabels,
   DocumentReviewStatus,
   documentReviewStatusLabels,
 } from '../../features/documents/documents.types'
@@ -134,6 +135,10 @@ function ChecklistLine({
           <strong className="case-details__checklist-name">
             {request.title}
           </strong>
+
+          <span className="case-details__checklist-category">
+            {documentCategoryLabels[request.category] ?? 'Other'}
+          </span>
 
           {request.note && (
             <p className="case-details__checklist-note">{request.note}</p>

@@ -162,7 +162,7 @@ public class DocumentSignatureService : IDocumentSignatureService
         var tenantId = _tenantContext.TenantId;
         return _context.DocumentSignatures.AsNoTracking().Where(x => x.TenantId == tenantId).Select(x => new DocumentSignatureResponse
         {
-            Id = x.Id, DocumentId = x.DocumentId, ClientId = x.ClientId, FileName = x.Document.OriginalFileName,
+            Id = x.Id, DocumentId = x.DocumentId, ClientId = x.ClientId, FileName = x.Document.OriginalFileName, Category = x.Document.Category,
             Status = x.Status, RequestedAt = x.RequestedAt, ViewedAt = x.ViewedAt, SignedAt = x.SignedAt,
             DeclinedAt = x.DeclinedAt, CancelledAt = x.CancelledAt, DocumentHash = x.DocumentHash,
             SignerName = x.SignerName, SignatureText = x.SignatureText, ConsentAccepted = x.ConsentAccepted, DeclineReason = x.DeclineReason,

@@ -1,3 +1,4 @@
+import { documentCategoryLabels } from '../../features/documents/documents.types'
 import { Link } from 'react-router-dom'
 
 import {
@@ -135,6 +136,12 @@ export default function SignaturesPage() {
                   <strong>
                     {signature.fileName}
                   </strong>
+
+                  {signature.category != null && (
+                    <span>
+                      {documentCategoryLabels[signature.category] ?? 'Other'}
+                    </span>
+                  )}
 
                   <span>
                     Requested{' '}

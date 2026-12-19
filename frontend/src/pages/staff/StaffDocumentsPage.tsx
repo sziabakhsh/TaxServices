@@ -307,6 +307,7 @@ export default function StaffDocumentsPage() {
             <thead>
               <tr>
                 <th>File</th>
+                <th>Category</th>
                 <th>Client</th>
                 <th>Tax Year</th>
                 <th>Status</th>
@@ -326,14 +327,16 @@ export default function StaffDocumentsPage() {
                     </strong>
 
                     <div className="staff-documents__meta">
-                      {documentCategoryLabels[document.category] ?? 'Other'}
-                      {' • '}
                       {document.source === DocumentSource.Client
                         ? `From client • ${documentReviewStatusLabels[document.reviewStatus]}`
                         : document.isVisibleToClient
                           ? 'Shared with client'
                           : 'Internal'}
                     </div>
+                  </td>
+
+                  <td>
+                    {documentCategoryLabels[document.category] ?? 'Other'}
                   </td>
 
                   <td>
