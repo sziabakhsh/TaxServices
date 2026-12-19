@@ -11,6 +11,7 @@ import {
   documentReviewStatusLabels,
 } from '../../features/documents/documents.types'
 import { useUploadDocument } from '../../features/documents/useUploadDocument'
+import { useDeleteMyDocument } from '../../features/documents/useMyDocumentChanges'
 import { apiErrorMessage } from '../../services/http/apiError'
 
 type CaseDocumentChecklistProps = {
@@ -91,6 +92,7 @@ function ChecklistLine({
   acceptsDocuments: boolean
 }) {
   const upload = useUploadDocument()
+  const removeDocument = useDeleteMyDocument()
   const [file, setFile] = useState<File | null>(null)
   const [inputKey, setInputKey] = useState(0)
 
@@ -155,6 +157,24 @@ function ChecklistLine({
             <li key={document.id}>
               {document.fileName} —{' '}
               {documentReviewStatusLabels[document.reviewStatus]}
+              {document.reviewStatus === DocumentReviewStatus.Pending && (
+                <button
+                  type="button"
+                  className="case-details__checklist-remove"
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        `Remove "${document.fileName}"? You can send the right file afterwards.`
+                      )
+                    ) {
+                      removeDocument.mutate(document.id)
+                    }
+                  }}
+                  disabled={removeDocument.isPending}
+                >
+                  Remove
+                </button>
+              )}
             </li>
           ))}
         </ul>
@@ -187,6 +207,12 @@ function ChecklistLine({
       {upload.isError && (
         <p className="case-details__checklist-rejected">
           {apiErrorMessage(upload.error, 'We could not upload your file.')}
+        </p>
+      )}
+
+      {removeDocument.isError && (
+        <p className="case-details__checklist-rejected">
+          {apiErrorMessage(removeDocument.error, 'We could not remove this file.')}
         </p>
       )}
     </li>

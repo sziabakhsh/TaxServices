@@ -1,6 +1,7 @@
 import { api } from '../../services/http/api'
 
 import type {
+  DocumentCategory,
   DocumentItem,
   DocumentQueryParameters,
   PagedDocuments,
@@ -238,6 +239,24 @@ export async function updateDocumentDetails(
   const response = await api.put<DocumentItem>(
     `/documents/${documentId}/details`,
     { category, taxYear }
+  )
+
+  return response.data
+}
+
+/** The client removes a file they sent, while it waits for a review. */
+export async function deleteMyDocument(id: string): Promise<void> {
+  await api.delete(`/documents/mine/${id}`)
+}
+
+/** The client corrects a file they sent, while it waits for a review. */
+export async function updateMyDocumentDetails(
+  id: string,
+  request: { category: DocumentCategory; taxYear?: number | null }
+): Promise<DocumentItem> {
+  const response = await api.put<DocumentItem>(
+    `/documents/mine/${id}/details`,
+    request
   )
 
   return response.data

@@ -571,3 +571,56 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+/* Edit or delete a file still waiting for review */
+
+.documents-page__changes {
+  margin-top: 10px;
+}
+
+.documents-page__edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.documents-page__edit .documents-page__input {
+  width: auto;
+  min-width: 200px;
+  min-height: 38px;
+  padding: 6px 10px;
+}
+
+.documents-page__edit .documents-page__edit-year {
+  min-width: 0;
+  width: 100px;
+}
+
+.documents-page__edit-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.documents-page__link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-navy, #142B3A);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.documents-page__link-button--danger {
+  color: #b42318;
+}
+
+.documents-page__link-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

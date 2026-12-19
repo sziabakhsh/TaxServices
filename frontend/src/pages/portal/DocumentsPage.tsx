@@ -18,6 +18,7 @@ import { apiErrorMessage } from '../../services/http/apiError'
 import { useMyDocuments } from '../../features/documents/useMyDocuments'
 import { useUploadDocument } from '../../features/documents/useUploadDocument'
 import { useDownloadDocument } from '../../features/documents/useDownloadDocument'
+import MyDocumentChanges from './MyDocumentChanges'
 import '@theme/pages/portal/DocumentsPage.css'
 
 function getCaseStatusLabel(status: CaseStatus | number) {
@@ -511,6 +512,12 @@ export default function DocumentsPage() {
                           document.uploadedAt
                         ).toLocaleDateString()}
                       </div>
+
+                      {document.source === DocumentSource.Client &&
+                        document.reviewStatus ===
+                          DocumentReviewStatus.Pending && (
+                          <MyDocumentChanges document={document} />
+                        )}
                     </div>
 
                     <div className="documents-page__document-actions">
