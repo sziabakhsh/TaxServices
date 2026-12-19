@@ -32,6 +32,14 @@ const taxYears = Array.from(
   (_, index) => currentYear - index
 )
 
+/** Files of a completed or cancelled case are kept: no delete, no move. */
+function isInClosedCase(status?: number | null) {
+  return (
+    status === CaseStatus.Completed ||
+    status === CaseStatus.Cancelled
+  )
+}
+
 function formatFileSize(bytes: number) {
   if (bytes < 1024) {
     return `${bytes} B`
@@ -394,6 +402,7 @@ export default function StaffDocumentsPage() {
                         </Link>
                       )}
 
+                      {!isInClosedCase(document.caseStatus) && (
                       <button
                         type="button"
                         className="staff-documents__action-button"
@@ -408,6 +417,7 @@ export default function StaffDocumentsPage() {
                           ? 'Change Case'
                           : 'Assign Case'}
                       </button>
+                      )}
 
                       <button
                         type="button"
@@ -419,21 +429,30 @@ export default function StaffDocumentsPage() {
                         Download
                       </button>
 
-                      <button
-                        type="button"
-                        className="staff-documents__delete-button"
-                        disabled={
-                          deleteDocument.isPending
-                        }
-                        onClick={() => {
-                          deleteDocument.reset()
-                          setDocumentToDelete(
-                            document
-                          )
-                        }}
-                      >
-                        Delete
-                      </button>
+                      {isInClosedCase(document.caseStatus) ? (
+                        <span
+                          className="staff-documents__locked"
+                          title="Files of a completed or cancelled case are kept. Reopen the case to delete or move one."
+                        >
+                          Locked
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          className="staff-documents__delete-button"
+                          disabled={
+                            deleteDocument.isPending
+                          }
+                          onClick={() => {
+                            deleteDocument.reset()
+                            setDocumentToDelete(
+                              document
+                            )
+                          }}
+                        >
+                          Delete
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

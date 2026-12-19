@@ -577,6 +577,10 @@ export default function StaffTaxCaseDetailsPage() {
           areDocumentsLoading={areDocumentsLoading}
           areDocumentsError={areDocumentsError}
           canUpload={taxCase.status !== CaseStatus.Cancelled}
+          canDelete={
+            taxCase.status !== CaseStatus.Completed &&
+            taxCase.status !== CaseStatus.Cancelled
+          }
           selectedFile={selectedFile}
           setSelectedFile={setSelectedFile}
           uploadCategory={uploadCategory}

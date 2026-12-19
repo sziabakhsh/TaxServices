@@ -37,6 +37,7 @@ interface TaxCaseDocumentsProps {
   areDocumentsLoading: boolean
   areDocumentsError: boolean
   canUpload: boolean
+  canDelete: boolean
   selectedFile: File | null
   setSelectedFile: (file: File | null) => void
   uploadCategory: DocumentCategory
@@ -63,7 +64,7 @@ interface TaxCaseDocumentsProps {
 }
 
 export default function TaxCaseDocuments({
-  documents, areDocumentsLoading, areDocumentsError, canUpload,
+  documents, areDocumentsLoading, areDocumentsError, canUpload, canDelete,
   selectedFile, setSelectedFile, uploadCategory, setUploadCategory,
   uploadVisibleToClient, setUploadVisibleToClient,
   uploadRequestSignature, setUploadRequestSignature,
@@ -239,6 +240,11 @@ export default function TaxCaseDocuments({
             documents &&
             documents.length > 0 && (
               <div className="staff-tax-case-details__documents-wrapper">
+                {!canDelete && (
+                  <p className="staff-tax-case-details__locked-note">
+                    This case is closed, so its files are kept. Reopen the case to delete one.
+                  </p>
+                )}
                 <table className="staff-tax-case-details__documents-table">
                   <thead>
                     <tr>
@@ -376,6 +382,7 @@ export default function TaxCaseDocuments({
                               </button>
                             )}
 
+                            {canDelete && (
                             <button
                               type="button"
                               className="staff-tax-case-details__delete-button"
@@ -396,6 +403,7 @@ export default function TaxCaseDocuments({
                                 ? 'Deleting...'
                                 : 'Delete'}
                             </button>
+                            )}
                           </div>
 
                           {rejectingId === document.id && (

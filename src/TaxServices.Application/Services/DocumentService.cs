@@ -255,6 +255,11 @@ namespace TaxServices.Application.Services
                 throw new InvalidOperationException(
                     "A document with signature history cannot be deleted.");
 
+            await EnsureCaseIsNotClosedAsync(
+                document.TaxCaseId,
+                "This file belongs to a completed or cancelled case. Reopen the case before deleting it.",
+                cancellationToken);
+
             await _fileStorageService.DeleteAsync(
                 document.StoragePath,
                 cancellationToken);
@@ -345,6 +350,30 @@ namespace TaxServices.Application.Services
             };
         }
 
+        /// <summary>
+        /// A completed or cancelled case is the record of the work: its files stay.
+        /// </summary>
+        private async Task EnsureCaseIsNotClosedAsync(
+            Guid? taxCaseId,
+            string message,
+            CancellationToken cancellationToken)
+        {
+            if (!taxCaseId.HasValue)
+                return;
+
+            var caseIsClosed = await _context.TaxCases
+                .AsNoTracking()
+                .AnyAsync(
+                    c => c.Id == taxCaseId.Value &&
+                         c.TenantId == _tenantContext.TenantId &&
+                         (c.Status == CaseStatus.Completed ||
+                          c.Status == CaseStatus.Cancelled),
+                    cancellationToken);
+
+            if (caseIsClosed)
+                throw new InvalidOperationException(message);
+        }
+
         public async Task AssignToCaseAsync(Guid documentId, Guid? taxCaseId, CancellationToken cancellationToken = default)
         {
             var tenantId = _tenantContext.TenantId;
@@ -370,6 +399,14 @@ namespace TaxServices.Application.Services
             if (hasSignatureHistory)
                 throw new InvalidOperationException(
                     "A document with signature history cannot be moved to another tax case.");
+
+            if (document.TaxCaseId != taxCaseId)
+            {
+                await EnsureCaseIsNotClosedAsync(
+                    document.TaxCaseId,
+                    "This file belongs to a completed or cancelled case. Reopen the case before moving it.",
+                    cancellationToken);
+            }
 
             var previousRequestId = document.DocumentRequestId;
 
