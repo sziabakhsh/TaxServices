@@ -376,3 +376,70 @@
     flex-direction: column-reverse;
   }
 }
+
+/* Tabs */
+
+.cases-page__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #e3e7ec;
+}
+
+.cases-page__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: -1px;
+  padding: 12px 18px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: #687386;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cases-page__tab:hover {
+  color: var(--color-navy, #142B3A);
+}
+
+.cases-page__tab--active {
+  border-bottom-color: var(--color-brand, #C7A76A);
+  color: var(--color-navy, #142B3A);
+}
+
+.cases-page__tab--request {
+  margin-left: auto;
+  color: var(--color-brand-strong, #b89452);
+}
+
+.cases-page__tab-count {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #eef1f5;
+  color: #4a5568;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.cases-page__tab-count--urgent {
+  background: #fff4df;
+  color: #a96d0b;
+}
+
+@media (max-width: 640px) {
+  .cases-page__tab {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 10px 8px;
+  }
+
+  .cases-page__tab--request {
+    margin-left: 0;
+  }
+}

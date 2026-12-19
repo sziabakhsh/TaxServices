@@ -57,6 +57,22 @@ function getStatusClassName(status: CaseStatus) {
   }
 }
 
+type CasesTab = 'waiting' | 'active' | 'closed' | 'request'
+
+function tabOf(status: CaseStatus): Exclude<CasesTab, 'request'> {
+  switch (status) {
+    case CaseStatus.WaitingForClient:
+      return 'waiting'
+
+    case CaseStatus.Completed:
+    case CaseStatus.Cancelled:
+      return 'closed'
+
+    default:
+      return 'active'
+  }
+}
+
 export default function CasesPage() {
   const {
     data: cases,
@@ -64,7 +80,7 @@ export default function CasesPage() {
     isError,
   } = useMyTaxCases()
 
-  const [requesting, setRequesting] = useState(false)
+  const [chosenTab, setChosenTab] = useState<CasesTab | null>(null)
 
   if (isLoading) {
     return (
@@ -101,6 +117,44 @@ export default function CasesPage() {
     )
   })
 
+  const counts = { waiting: 0, active: 0, closed: 0 }
+  sortedCases.forEach((taxCase) => {
+    counts[tabOf(taxCase.status)] += 1
+  })
+
+  // Open on what needs the client first.
+  const tab: CasesTab =
+    chosenTab ??
+    (counts.waiting > 0
+      ? 'waiting'
+      : counts.active > 0
+        ? 'active'
+        : counts.closed > 0
+          ? 'closed'
+          : 'request')
+
+  const tabs: {
+    key: CasesTab
+    label: string
+    count?: number
+    urgent?: boolean
+  }[] = [
+    { key: 'waiting', label: 'Waiting for you', count: counts.waiting, urgent: true },
+    { key: 'active', label: 'In progress', count: counts.active },
+    { key: 'closed', label: 'Completed', count: counts.closed },
+    { key: 'request', label: '+ Request a new service' },
+  ]
+
+  const visibleCases = sortedCases.filter(
+    (taxCase) => tabOf(taxCase.status) === tab
+  )
+
+  const emptyText: Record<Exclude<CasesTab, 'request'>, string> = {
+    waiting: 'Nothing is waiting for you right now.',
+    active: 'You have no case in progress.',
+    closed: 'You have no completed cases yet.',
+  }
+
   return (
     <section className="cases-page">
       <div className="cases-page__container">
@@ -112,43 +166,67 @@ export default function CasesPage() {
           Tax Cases
         </h1>
 
-        <div className="cases-page__intro">
-          <p className="cases-page__description">
-            Review your current and previous tax service cases.
-          </p>
+        <p className="cases-page__description">
+          Review your current and previous tax service cases.
+        </p>
 
-          {!requesting && (
+        <div
+          className="cases-page__tabs"
+          role="tablist"
+        >
+          {tabs.map((item) => (
             <button
+              key={item.key}
               type="button"
-              className="brand-button"
-              onClick={() => setRequesting(true)}
+              role="tab"
+              aria-selected={tab === item.key}
+              className={[
+                'cases-page__tab',
+                tab === item.key ? 'cases-page__tab--active' : '',
+                item.key === 'request' ? 'cases-page__tab--request' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              onClick={() => setChosenTab(item.key)}
             >
-              Request a new service
+              {item.label}
+              {item.count ? (
+                <span
+                  className={
+                    item.urgent
+                      ? 'cases-page__tab-count cases-page__tab-count--urgent'
+                      : 'cases-page__tab-count'
+                  }
+                >
+                  {item.count}
+                </span>
+              ) : null}
             </button>
-          )}
+          ))}
         </div>
 
-        {requesting && (
+        {tab === 'request' ? (
           <RequestServiceForm
-            onDone={() => setRequesting(false)}
+            onDone={() => setChosenTab(null)}
           />
-        )}
-
-        {sortedCases.length === 0 ? (
+        ) : visibleCases.length === 0 ? (
           <div className="cases-page__empty">
             <h2 className="cases-page__empty-title">
-              No tax cases yet
+              {sortedCases.length === 0
+                ? 'No tax cases yet'
+                : emptyText[tab]}
             </h2>
 
-            <p className="cases-page__empty-text">
-              You don't currently have any tax cases associated
-              with your account. Use "Request a new service" to
-              tell us what you need.
-            </p>
+            {sortedCases.length === 0 && (
+              <p className="cases-page__empty-text">
+                Use "Request a new service" to tell us what you
+                need.
+              </p>
+            )}
           </div>
         ) : (
           <div className="cases-page__list">
-            {sortedCases.map((taxCase) => (
+            {visibleCases.map((taxCase) => (
               <article
                 key={taxCase.id}
                 className="cases-page__card"
