@@ -8,7 +8,17 @@ import '@theme/index.css'
 import App from './App'
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      // A timed-out session (401) or a refusal (403) won't change on retry.
+      retry: (failureCount, error) => {
+        const status = (error as { response?: { status?: number } })
+          .response?.status
+        return status !== 401 && status !== 403 && failureCount < 1
+      },
+    },
+  },
 })
 
 createRoot(document.getElementById('root')!).render(

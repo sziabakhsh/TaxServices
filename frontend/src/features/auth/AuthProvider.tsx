@@ -14,7 +14,12 @@ import {
   verifyTwoFactor,
 } from './auth.api'
 
-import { authStorage } from './auth.storage'
+import { useQueryClient } from '@tanstack/react-query'
+
+import {
+  SESSION_EXPIRED_EVENT,
+  authStorage,
+} from './auth.storage'
 
 import type {
   CurrentUser,
@@ -61,10 +66,60 @@ export function AuthProvider({
   const [isLoading, setIsLoading] =
     useState(true)
 
+  const queryClient = useQueryClient()
+
+  // A timed-out session drops the user: protected pages then send them
+  // to the sign-in page, which brings them back after signing in.
+  useEffect(() => {
+    function handleExpired() {
+      setUser(null)
+      queryClient.clear()
+    }
+
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleExpired)
+    return () =>
+      window.removeEventListener(SESSION_EXPIRED_EVENT, handleExpired)
+  }, [queryClient])
+
+  // End the session when the token runs out, even if the page is idle,
+  // and check again when the tab comes back (timers sleep in the background).
+  useEffect(() => {
+    if (!user) return
+
+    const expiresAt = authStorage.getExpiresAt()
+    if (expiresAt === null) return
+
+    function checkExpiry() {
+      if (authStorage.isExpired()) authStorage.expire()
+    }
+
+    // setTimeout holds at most about 24.8 days.
+    const delay = Math.min(
+      Math.max(expiresAt - Date.now(), 0),
+      2_147_483_647
+    )
+    const timer = window.setTimeout(checkExpiry, delay)
+
+    document.addEventListener('visibilitychange', checkExpiry)
+    window.addEventListener('focus', checkExpiry)
+
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', checkExpiry)
+      window.removeEventListener('focus', checkExpiry)
+    }
+  }, [user])
+
   const loadUser = useCallback(async () => {
     const token = authStorage.getToken()
 
     if (!token) {
+      setIsLoading(false)
+      return
+    }
+
+    if (authStorage.isExpired()) {
+      authStorage.expire()
       setIsLoading(false)
       return
     }
@@ -170,7 +225,8 @@ export function AuthProvider({
   const signOut = useCallback(() => {
     authStorage.clear()
     setUser(null)
-  }, [])
+    queryClient.clear()
+  }, [queryClient])
 
   const value = useMemo(
     () => ({

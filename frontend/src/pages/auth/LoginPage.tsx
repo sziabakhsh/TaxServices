@@ -10,6 +10,7 @@ import {
 import { Eye, EyeOff } from 'lucide-react'
 
 import { useAuth } from '../../features/auth/useAuth'
+import { authStorage } from '../../features/auth/auth.storage'
 import type { CurrentUser } from '../../features/auth/auth.types'
 
 import AuthLayout from './AuthLayout'
@@ -42,6 +43,15 @@ export default function LoginPage() {
   const [show, setShow] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+
+  // Set once when a timed-out session brought the user here.
+  const [sessionExpired] = useState(() =>
+    authStorage.wasExpired()
+  )
+
+  useEffect(() => {
+    authStorage.clearExpiredFlag()
+  }, [])
 
   // Set when the account exists but its email is not confirmed yet.
   const [
@@ -311,6 +321,16 @@ export default function LoginPage() {
         onSubmit={submitLogin}
         className="auth-form"
       >
+        {sessionExpired && !error && (
+          <div
+            role="status"
+            className="auth-form__error"
+          >
+            Your session has expired. Please sign in again
+            to continue where you left off.
+          </div>
+        )}
+
         {error && (
           <div
             role="alert"
