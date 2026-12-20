@@ -18,6 +18,9 @@ namespace TaxServices.Application.DTOs.Dashboard
 
         public int TotalDocuments { get; set; }
 
+        /// <summary>Signature requests the client has not answered yet.</summary>
+        public int PendingSignatures { get; set; }
+
         public List<ClientRecentTaxCaseResponse> RecentTaxCases { get; set; } = [];
     }
 

@@ -54,5 +54,7 @@ export interface ClientDashboard {
   activeTaxCases: number
   waitingForClientCases: number
   totalDocuments: number
+  /** Signature requests the client has not answered yet. */
+  pendingSignatures: number
   recentTaxCases: ClientRecentTaxCase[]
 }

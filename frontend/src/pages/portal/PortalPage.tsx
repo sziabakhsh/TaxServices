@@ -169,6 +169,29 @@ export default function PortalPage() {
               View documents
             </span>
           </Link>
+
+          <Link
+            to="/portal/signatures"
+            className={
+              dashboard.pendingSignatures > 0
+                ? 'portal-dashboard__summary-card portal-dashboard__summary-card--attention'
+                : 'portal-dashboard__summary-card'
+            }
+          >
+            <span className="portal-dashboard__summary-label">
+              Waiting for Your Signature
+            </span>
+
+            <strong className="portal-dashboard__summary-value">
+              {dashboard.pendingSignatures ?? 0}
+            </strong>
+
+            <span className="portal-dashboard__summary-link">
+              {dashboard.pendingSignatures > 0
+                ? 'Sign documents'
+                : 'View signatures'}
+            </span>
+          </Link>
         </div>
 
         <section className="finance-panel" aria-label="Financial overview">

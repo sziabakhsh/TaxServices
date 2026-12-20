@@ -3,6 +3,7 @@ using TaxServices.Application.Dashboard;
 using TaxServices.Application.DTOs.Dashboard;
 using TaxServices.Application.Interfaces;
 using TaxServices.Domain.Cases;
+using TaxServices.Domain.Documents;
 using TaxServices.Domain.Invoices;
 using TaxServices.Domain.Payments;
 
@@ -142,6 +143,15 @@ namespace TaxServices.Application.Services
                         d.IsVisibleToClient,
                     cancellationToken);
 
+            var pendingSignatures = await _context.DocumentSignatures
+                .AsNoTracking()
+                .CountAsync(
+                    s =>
+                        s.ClientId == clientId.Value &&
+                        s.TenantId == tenantId &&
+                        s.Status == SignatureStatus.Pending,
+                    cancellationToken);
+
             var recentTaxCases = await _context.TaxCases
                 .AsNoTracking()
                 .Where(tc =>
@@ -180,6 +190,7 @@ namespace TaxServices.Application.Services
                 ActiveTaxCases = activeTaxCases,
                 WaitingForClientCases = waitingForClientCases,
                 TotalDocuments = totalDocuments,
+                PendingSignatures = pendingSignatures,
                 RecentTaxCases = recentTaxCases
             };
         }

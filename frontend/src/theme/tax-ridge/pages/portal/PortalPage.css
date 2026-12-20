@@ -432,3 +432,30 @@
 .finance-table th, .finance-table td { padding: .8rem; border-bottom: 1px solid var(--color-border); white-space: nowrap; }
 @media (max-width: 900px) { .finance-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 480px) { .finance-grid { grid-template-columns: 1fr; } }
+
+/* Four summary cards: two per row on medium screens. */
+.portal-dashboard__summary {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 1100px) {
+  .portal-dashboard__summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .portal-dashboard__summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Something waits for the client: the card stands out. */
+.portal-dashboard__summary-card--attention {
+  border-color: var(--color-brand);
+  background: var(--color-brand-soft);
+}
+
+.portal-dashboard__summary-card--attention .portal-dashboard__summary-value {
+  color: var(--color-brand-strong);
+}
