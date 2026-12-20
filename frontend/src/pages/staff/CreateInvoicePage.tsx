@@ -10,7 +10,14 @@ import {
   useNavigate,
 } from 'react-router-dom'
 
-import { useCreateInvoice } from '../../features/invoices/useInvoices'
+import {
+  useClientInvoices,
+  useCreateInvoice,
+} from '../../features/invoices/useInvoices'
+import {
+  InvoiceStatus,
+  invoiceStatusLabels,
+} from '../../features/invoices/invoice.types'
 import { useClients } from '../../features/clients/useClients'
 import { useServices } from '../../features/services/useServices'
 import { useClientTaxCases } from '../../features/cases/useClientTaxCases'
@@ -132,6 +139,25 @@ export default function CreateInvoicePage() {
     clientTaxCases?.filter(
       taxCase => taxCase.status !== CaseStatus.Cancelled
     ) ?? []
+
+  // Invoices that already bill the chosen case: a second one needs a yes.
+  const { data: clientInvoices } = useClientInvoices(
+    clientId || undefined
+  )
+
+  const caseInvoices = taxCaseId
+    ? (clientInvoices ?? []).filter(
+        invoice =>
+          invoice.taxCaseId === taxCaseId &&
+          invoice.status !== InvoiceStatus.Cancelled
+      )
+    : []
+
+  const [allowAnotherInvoice, setAllowAnotherInvoice] =
+    useState(false)
+
+  const needsConfirmation =
+    caseInvoices.length > 0 && !allowAnotherInvoice
 
   function selectClient(
     id: string,
@@ -347,6 +373,8 @@ export default function CreateInvoicePage() {
       await createInvoice.mutateAsync({
         clientId,
         taxCaseId: taxCaseId || null,
+        allowAnotherInvoiceForCase:
+          caseInvoices.length > 0 && allowAnotherInvoice,
         issueDate,
         dueDate,
         taxRate: Number(taxRate),
@@ -556,16 +584,18 @@ export default function CreateInvoicePage() {
             </div>
 
             {clientId && (
+              <>
               <label className="create-invoice-page__field create-invoice-page__field--full">
                 Tax Case (optional)
 
                 <select
                   value={taxCaseId}
-                  onChange={event =>
+                  onChange={event => {
                     setTaxCaseId(
                       event.target.value
                     )
-                  }
+                    setAllowAnotherInvoice(false)
+                  }}
                   disabled={
                     createInvoice.isPending
                   }
@@ -591,6 +621,51 @@ export default function CreateInvoicePage() {
                   )}
                 </select>
               </label>
+
+                {caseInvoices.length > 0 && (
+                  <div className="create-invoice-page__case-warning">
+                    <strong>
+                      This case already has{' '}
+                      {caseInvoices.length === 1
+                        ? 'an invoice'
+                        : `${caseInvoices.length} invoices`}
+                      :
+                    </strong>
+
+                    <ul>
+                      {caseInvoices.map(invoice => (
+                        <li key={invoice.id}>
+                          <Link
+                            to={`/staff/invoices/${invoice.id}`}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {invoice.invoiceNumber}
+                          </Link>{' '}
+                          — {invoiceStatusLabels[invoice.status]} —{' '}
+                          {new Intl.NumberFormat('en-CA', {
+                            style: 'currency',
+                            currency: 'CAD',
+                          }).format(invoice.totalAmount)}
+                        </li>
+                      ))}
+                    </ul>
+
+                    <label className="create-invoice-page__case-confirm">
+                      <input
+                        type="checkbox"
+                        checked={allowAnotherInvoice}
+                        onChange={event =>
+                          setAllowAnotherInvoice(
+                            event.target.checked
+                          )
+                        }
+                      />{' '}
+                      Yes, create another invoice for this case
+                    </label>
+                  </div>
+                )}
+              </>
             )}
 
             <label className="create-invoice-page__field">
@@ -698,7 +773,13 @@ export default function CreateInvoicePage() {
             type="submit"
             className="create-invoice-page__submit"
             disabled={
-              createInvoice.isPending
+              createInvoice.isPending ||
+              needsConfirmation
+            }
+            title={
+              needsConfirmation
+                ? 'Confirm the other invoice for this case first.'
+                : undefined
             }
           >
             {createInvoice.isPending

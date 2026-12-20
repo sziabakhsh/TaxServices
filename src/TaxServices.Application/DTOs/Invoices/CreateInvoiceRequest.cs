@@ -10,6 +10,12 @@ namespace TaxServices.Application.DTOs.Invoices
 
         public Guid? TaxCaseId { get; set; }
 
+        /// <summary>
+        /// Set when staff confirmed that the case, which already has an
+        /// invoice that is not cancelled, should get another one.
+        /// </summary>
+        public bool AllowAnotherInvoiceForCase { get; set; }
+
         [Required]
         public DateTime IssueDate { get; set; }
 

@@ -509,3 +509,31 @@
 .create-invoice-page__selected-client button:hover {
   text-decoration: underline;
 }
+/* The chosen case already has an invoice: staff confirm another one. */
+.create-invoice-page__case-warning {
+  grid-column: 1 / -1;
+  padding: 12px 14px;
+  border: 1px solid #fedf89;
+  border-radius: 8px;
+  background: #fffaeb;
+  color: #7a2e0e;
+  font-size: 14px;
+}
+
+.create-invoice-page__case-warning ul {
+  margin: 6px 0 10px;
+  padding-left: 18px;
+}
+
+.create-invoice-page__case-warning a {
+  color: inherit;
+  font-weight: 600;
+}
+
+.create-invoice-page__case-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}

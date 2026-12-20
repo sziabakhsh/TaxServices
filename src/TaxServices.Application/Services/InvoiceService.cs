@@ -221,6 +221,25 @@ namespace TaxServices.Application.Services
 
             await ValidateTaxCaseAsync(request.TaxCaseId, request.ClientId, tenantId, cancellationToken);
 
+            if (request.TaxCaseId.HasValue && !request.AllowAnotherInvoiceForCase)
+            {
+                // A second invoice for a case is usually a mistake: ask first.
+                var existing = await _context.Invoices
+                    .AsNoTracking()
+                    .Where(x =>
+                        x.TaxCaseId == request.TaxCaseId.Value &&
+                        x.TenantId == tenantId &&
+                        x.Status != InvoiceStatus.Cancelled)
+                    .OrderBy(x => x.IssueDate)
+                    .Select(x => x.InvoiceNumber)
+                    .ToListAsync(cancellationToken);
+
+                if (existing.Count > 0)
+                    throw new InvalidOperationException(
+                        $"This tax case is already billed by invoice {string.Join(", ", existing)}. " +
+                        "Confirm that you want another invoice for it, or cancel the existing one.");
+            }
+
             var invoice = new Invoice
             {
                 Id = Guid.NewGuid(),

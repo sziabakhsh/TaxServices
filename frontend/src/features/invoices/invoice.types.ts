@@ -58,6 +58,8 @@ export interface Invoice {
 export interface CreateInvoiceRequest {
   clientId: string
   taxCaseId?: string | null
+  /** Staff confirmed another invoice for a case that already has one. */
+  allowAnotherInvoiceForCase?: boolean
   issueDate: string
   dueDate: string
   taxRate: number
