@@ -15,6 +15,9 @@ public class CustomWebApplicationFactory
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        // The real JWT key lives in user secrets, which tests do not load.
+        builder.UseSetting("Jwt:SecretKey", "api-tests-jwt-secret-key-at-least-32-bytes-long");
+
         builder.ConfigureServices(services =>
         {
             // Remove the application's SQL Server DbContext registration

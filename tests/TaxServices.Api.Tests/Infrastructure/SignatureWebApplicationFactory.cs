@@ -18,6 +18,9 @@ public class SignatureWebApplicationFactory
     protected override void ConfigureWebHost(
         IWebHostBuilder builder)
     {
+        // A Base64 test key: the real one lives in user secrets, which tests do not load.
+        builder.UseSetting("SensitiveData:HashKey", "c2lnbmF0dXJlLXRlc3RzLWhhc2gta2V5LTMyYnl0ZXM=");
+
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<TaxServicesDbContext>();

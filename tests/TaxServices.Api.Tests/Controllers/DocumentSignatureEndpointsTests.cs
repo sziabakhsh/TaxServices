@@ -667,7 +667,11 @@ public class DocumentSignatureEndpointsTests
                 $"{tenantId}/{clientId}/{documentId}.pdf",
 
             UploadedAt = DateTime.UtcNow,
-            EncryptionVersion = 1
+            EncryptionVersion = 1,
+
+            // A staff file the client can see: only those can be signed.
+            Source = DocumentSource.Staff,
+            IsVisibleToClient = true
         };
 
         dbContext.Clients.Add(client);
