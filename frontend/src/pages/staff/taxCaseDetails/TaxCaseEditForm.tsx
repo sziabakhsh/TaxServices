@@ -7,8 +7,18 @@ import type { ClientBusiness } from '../../../features/businesses/business.types
 import type { Employee } from '../../../features/employees/employee.types'
 import type { Service } from '../../../features/services/service.types'
 
-/** Why "Completed" is not in the list yet, and what to do about it. */
-function completionHint(current: CaseStatus | undefined): string | null {
+/** Why "Completed" can't be chosen yet, and what to do about it. */
+function completionHint(
+  current: CaseStatus | undefined,
+  outstandingRequests: string[]
+): string | null {
+  if (
+    current === CaseStatus.InProgress &&
+    outstandingRequests.length > 0
+  ) {
+    return `Completed is available once every line in "Documents needed" is done. Still open: ${outstandingRequests.join(', ')}. Accept their files or remove the lines.`
+  }
+
   switch (current) {
     case CaseStatus.WaitingForClient:
       return 'To complete this case, move it to In Progress first. Lines still open in "Documents needed" keep it waiting for the client: accept their files or remove them.'
@@ -28,6 +38,8 @@ type TaxCaseEditFormProps = {
   status: CaseStatus
   setStatus: Dispatch<SetStateAction<CaseStatus>>
   statusOptions: CaseStatus[]
+  /** Titles of checklist lines still open or waiting for review. */
+  outstandingRequests: string[]
   businessId: string
   setBusinessId: Dispatch<SetStateAction<string>>
   businesses: ClientBusiness[] | undefined
@@ -52,7 +64,7 @@ type TaxCaseEditFormProps = {
 
 export default function TaxCaseEditForm({
   serviceId, setServiceId, taxYear, setTaxYear,
-  status, setStatus, statusOptions, businessId, setBusinessId, businesses,
+  status, setStatus, statusOptions, outstandingRequests, businessId, setBusinessId, businesses,
   employeeId, setEmployeeId,
   description, setDescription, availableServices,
   activeEmployees, areServicesLoading, areServicesError,
@@ -148,16 +160,26 @@ export default function TaxCaseEditForm({
                 }
                 disabled={isSaving}
               >
-                {statusOptions.map((option) => (
-                  <option key={option} value={option}>
-                    {caseStatusLabels[option]}
-                  </option>
-                ))}
+                {statusOptions.map((option) => {
+                  const blocked =
+                    option === CaseStatus.Completed &&
+                    option !== statusOptions[0] &&
+                    outstandingRequests.length > 0
+
+                  return (
+                    <option key={option} value={option} disabled={blocked}>
+                      {caseStatusLabels[option]}
+                      {blocked
+                        ? ` (${outstandingRequests.length} document${outstandingRequests.length === 1 ? '' : 's'} still open)`
+                        : ''}
+                    </option>
+                  )
+                })}
               </select>
 
-              {completionHint(statusOptions[0]) && (
+              {completionHint(statusOptions[0], outstandingRequests) && (
                 <p className="staff-tax-case-details__field-hint">
-                  {completionHint(statusOptions[0])}
+                  {completionHint(statusOptions[0], outstandingRequests)}
                 </p>
               )}
             </div>

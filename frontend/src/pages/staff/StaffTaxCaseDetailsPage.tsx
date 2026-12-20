@@ -370,12 +370,14 @@ export default function StaffTaxCaseDetailsPage() {
         document.reviewStatus === DocumentReviewStatus.Pending
     ).length ?? 0
 
-  const stillNeededCount =
+  const stillNeeded =
     documentRequests?.filter(
       (request) =>
         request.status === DocumentRequestStatus.Open ||
         request.status === DocumentRequestStatus.Submitted
-    ).length ?? 0
+    ) ?? []
+
+  const stillNeededCount = stillNeeded.length
 
   const tab = activeTab
 
@@ -536,6 +538,7 @@ export default function StaffTaxCaseDetailsPage() {
           status={status}
           setStatus={setStatus}
           statusOptions={nextCaseStatuses(taxCase.status)}
+          outstandingRequests={stillNeeded.map((request) => request.title)}
           businessId={businessId}
           setBusinessId={setBusinessId}
           businesses={caseBusinesses}

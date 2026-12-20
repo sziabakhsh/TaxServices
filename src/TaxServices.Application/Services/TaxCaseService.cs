@@ -273,19 +273,23 @@ namespace TaxServices.Application.Services
             if (request.Status == CaseStatus.Completed &&
                 taxCase.Status != CaseStatus.Completed)
             {
-                var hasOutstandingRequests = await _context.DocumentRequests
+                var outstandingTitles = await _context.DocumentRequests
                     .AsNoTracking()
-                    .AnyAsync(
-                        r => r.TaxCaseId == taxCase.Id &&
-                             r.TenantId == tenantId &&
-                             (r.Status == DocumentRequestStatus.Open ||
-                              r.Status == DocumentRequestStatus.Submitted),
-                        cancellationToken);
+                    .Where(r =>
+                        r.TaxCaseId == taxCase.Id &&
+                        r.TenantId == tenantId &&
+                        (r.Status == DocumentRequestStatus.Open ||
+                         r.Status == DocumentRequestStatus.Submitted))
+                    .OrderBy(r => r.CreatedAt)
+                    .Select(r => r.Title)
+                    .ToListAsync(cancellationToken);
 
-                if (hasOutstandingRequests)
+                if (outstandingTitles.Count > 0)
                 {
                     throw new InvalidOperationException(
-                        "Review or cancel the outstanding document requests before completing the case.");
+                        "The case can be completed once every line in \"Documents needed\" is done. " +
+                        $"Still open: {string.Join(", ", outstandingTitles)}. " +
+                        "Accept their files or remove the lines.");
                 }
             }
 
