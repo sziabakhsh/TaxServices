@@ -7,6 +7,19 @@ import type { ClientBusiness } from '../../../features/businesses/business.types
 import type { Employee } from '../../../features/employees/employee.types'
 import type { Service } from '../../../features/services/service.types'
 
+/** Why "Completed" is not in the list yet, and what to do about it. */
+function completionHint(current: CaseStatus | undefined): string | null {
+  switch (current) {
+    case CaseStatus.WaitingForClient:
+      return 'To complete this case, move it to In Progress first. Lines still open in "Documents needed" keep it waiting for the client: accept their files or remove them.'
+    case CaseStatus.Draft:
+    case CaseStatus.Open:
+      return 'A case is completed from In Progress.'
+    default:
+      return null
+  }
+}
+
 type TaxCaseEditFormProps = {
   serviceId: string
   setServiceId: Dispatch<SetStateAction<string>>
@@ -141,6 +154,12 @@ export default function TaxCaseEditForm({
                   </option>
                 ))}
               </select>
+
+              {completionHint(statusOptions[0]) && (
+                <p className="staff-tax-case-details__field-hint">
+                  {completionHint(statusOptions[0])}
+                </p>
+              )}
             </div>
 
             <div className="staff-tax-case-details__field">
