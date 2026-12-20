@@ -146,7 +146,7 @@ export default function TaxCaseChecklist({
                         onClick={() => handleCancel(request.id, request.title)}
                         disabled={cancelRequest.isPending}
                       >
-                        Not needed
+                        Remove
                       </button>
                     )}
                   </td>

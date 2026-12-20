@@ -263,19 +263,17 @@ export default function PortalPage() {
 
             <div className="portal-dashboard__actions">
               <Link
+                to="/portal/cases"
+                className="portal-dashboard__action"
+              >
+                Start a new tax case or View existing cases
+              </Link>
+              <Link
                 to="/portal/documents"
                 className="portal-dashboard__action"
               >
                 Upload a document
               </Link>
-
-              <Link
-                to="/portal/cases"
-                className="portal-dashboard__action"
-              >
-                View tax cases
-              </Link>
-
               <Link
                 to="/portal/profile"
                 className="portal-dashboard__action"
